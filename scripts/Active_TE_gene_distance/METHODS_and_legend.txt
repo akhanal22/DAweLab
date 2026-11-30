@@ -1,0 +1,62 @@
+Manuscript text for figure j702_active_TE_gene_distance.{png,pdf,svg}
+Script : 04-active_te_gene_distance.py   (defaults: --window-kb 100 --bin-kb 5 --permutations 10000 --seed 20261119)
+         (imports LENS, AGP gaps and the active TE table loader from 01-run_agp_gap_excluded_permutation.py)
+Inputs : active_TE_J702_reference_insertion_sites.tsv, J702.liftoff.gff3, J702 RagTag AGP
+Tables : j702_active_TE_gene_distance.insertions.tsv / .bins.tsv / .summary.tsv
+=====================================================================================================
+
+METHODS
+Position of active TE insertions relative to genes
+
+We tested whether private insertions of active TEs lie closer to genes than expected by chance.
+The analysis used all 255 private active TE insertions on J702 chromosomes 1-10 (B73D1 59,
+B73D2 58, B73D4 61, B73D7c1 41, B73D10 36). Each insertion was represented by its insertion site
+in J702 coordinates. None overlapped an AGP gap, so none were removed. Genes were the 39,421
+Liftoff 'gene' features (B73 NAM v5 gene models lifted onto J702) on chromosomes 1-10. The full
+span of each gene, from start to end, was used.
+
+Each insertion was assigned a signed distance to its nearest gene. An insertion inside any gene
+span, on either strand, was called genic (distance 0). For all other insertions, the nearest
+gene was the gene whose closest edge was nearest to the insertion. The distance was the number
+of base pairs to that edge. The sign took account of gene strand: insertions 5' of the nearest
+gene (before the TSS) were upstream (negative), and insertions 3' of the gene (after the TES)
+were downstream (positive). Distances up to 100 kb on each side were grouped into 5 kb bins,
+giving 20 upstream bins, one gene-body bin and 20 downstream bins. Insertions more than 100 kb
+from every gene were counted but not plotted.
+
+Expected counts came from 10,000 random placements. In each placement, every observed insertion
+was moved to a uniformly random position on its own chromosome, excluding AGP gaps. This kept the
+number of insertions on each chromosome the same as observed. Random positions were then
+classified with the same distance and bin rules as the observed insertions. For each bin, and for
+the summary groups (gene body; 0-5 kb upstream; 0-5 kb downstream; all upstream bins to 100 kb;
+all downstream bins to 100 kb), we compared the observed count with the 10,000 random counts.
+One-sided empirical p values were p_enrich = (1 + #{null >= obs}) / (N + 1) and
+p_deplete = (1 + #{null <= obs}) / (N + 1), with N = 10,000. The two-sided p value was
+min(1, 2 x min(p_enrich, p_deplete)). The expected count was the mean of the random counts, the
+95% interval was their 2.5th-97.5th percentiles, and fold enrichment was observed / expected.
+Per-bin p values were not corrected for multiple testing. Analyses used Python 3.10 (NumPy,
+pandas, Matplotlib).
+
+
+RESULTS (observed vs mean of 10,000 random placements)
+Active TE insertions were strongly concentrated in and next to genes. Of the 255 insertions, 96
+were inside gene spans (expected 20.3, 95% interval 12-29; 4.7-fold, p < 0.001). Another 58 lay
+within 5 kb upstream (expected 16.5; 3.5-fold, p < 0.001) and 34 within 5 kb downstream
+(expected 14.7; 2.3-fold, p < 0.001). Together, 188 of 255 insertions (74%) were in a gene or
+within 5 kb of one. Beyond 5 kb, insertions were fewer than expected. Several upstream bins
+(15-30 kb and 50-55 kb) and downstream bins (15-30 kb and 40-45 kb) were depleted (p < 0.05),
+and only 5 insertions lay more than 100 kb from any gene (expected 31.6; 0.16-fold). Because the
+0-5 kb bins are included, the upstream and downstream totals to 100 kb were still slightly lower
+than expected (upstream 88 vs 112.9, p = 0.003; downstream 66 vs 90.2, p = 0.002).
+
+
+FIGURE LEGEND
+Position of private active TE insertions relative to the nearest gene. Bars show the number of
+observed insertions (n = 255, five MA lines) in 5 kb bins up to 100 kb upstream (blue, 5' of the
+TSS) and downstream (orange, 3' of the TES) of the nearest Liftoff gene, taking account of gene
+strand. The central green bar is insertions inside gene spans. Five insertions more than 100 kb
+from any gene are not shown. The dashed line is the mean count per bin from 10,000 random
+placements of the same number of insertions on the same chromosomes, excluding assembly gaps.
+Asterisks mark bins with observed insertions whose two-sided empirical p < 0.05 vs random
+placement (per bin, uncorrected). Significantly depleted bins with no observed insertions are not
+marked.

@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Active TE insertion positions relative to genes, observed vs random.
+
+Each insertion is placed on a gene-centred axis:
+  0          : inside a gene (Liftoff 'gene', full start..end, either strand)
+  -1..-W kb  : upstream of the nearest gene (5' of its TSS, strand-aware)
+  +1..+W kb  : downstream of the nearest gene (3' of its TES)
+"Nearest gene" = gene whose closest edge is nearest to the insertion.
+Insertions farther than --window-kb from every gene are counted but not drawn.
+
+Null: --permutations replicates; in each, every observed insertion is moved to
+a uniform random non-gap position on the same chromosome (AGP U gaps excluded,
+same chromosome counts per MA line as observed). The null panel shows the
+mean count per bin and its 95% interval across replicates.
+"""
+import argparse
+import importlib.util
+import sys
+import types
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+from matplotlib.lines import Line2D
+
+HERE = Path(__file__).resolve().parent
+try:
+    import statsmodels.stats.multitest  # noqa: F401
+except ImportError:  # 01 imports it at module level; unused here
+    for m in ['statsmodels', 'statsmodels.stats', 'statsmodels.stats.multitest']:
+        sys.modules[m] = types.ModuleType(m)
+    sys.modules['statsmodels.stats.multitest'].multipletests = None
+spec = importlib.util.spec_from_file_location('perm', HERE / '01-run_agp_gap_excluded_permutation.py')
+perm = importlib.util.module_from_spec(spec); spec.loader.exec_module(perm)
+LENS = perm.LENS
+
+
+def load_genes(path):
+    g = {c: [] for c in LENS}
+    with open(path) as fh:
+        for line in fh:
+            if line.startswith('#'):
+                continue
+            f = line.split('\t')
+            if len(f) > 6 and f[2] == 'gene' and f[0] in g:
+                g[f[0]].append((int(f[3]) - 1, int(f[4]), f[6]))  # 0-based half-open
+    out = {}
+    for c, v in g.items():
+        a = np.array([(s, e, 1 if st == '+' else -1) for s, e, st in v], dtype=np.int64)
+        merged = np.array(perm.merge([(s, e) for s, e, _ in v]), dtype=np.int64)
+        bys = a[np.argsort(a[:, 0])]
+        bye = a[np.argsort(a[:, 1])]
+        out[c] = dict(merged=merged, start_sorted=bys, end_sorted=bye)
+    return out
+
+
+def signed_distance(G, pos):
+    """pos: 0-based bp array. Returns 0 for genic, negative upstream, positive
+    downstream (bp to nearest gene edge, >=1)."""
+    pos = np.asarray(pos, dtype=np.int64)
+    m = G['merged']
+    j = np.searchsorted(m[:, 0], pos, side='right') - 1
+    inside = (j >= 0) & (pos < m[np.maximum(j, 0), 1])
+    # gene to the left: largest end <= pos
+    E = G['end_sorted']; S = G['start_sorted']
+    li = np.searchsorted(E[:, 1], pos, side='right') - 1
+    ri = np.searchsorted(S[:, 0], pos, side='right')
+    dl = np.where(li >= 0, pos - E[np.maximum(li, 0), 1] + 1, np.iinfo(np.int64).max)
+    dr = np.where(ri < len(S), S[np.minimum(ri, len(S) - 1), 0] - pos, np.iinfo(np.int64).max)
+    left_closer = dl <= dr
+    # left gene: insertion is 3' of a + gene (downstream), 5' of a - gene (upstream)
+    lstr = E[np.maximum(li, 0), 2]; rstr = S[np.minimum(ri, len(S) - 1), 2]
+    d = np.where(left_closer, dl * lstr, -dr * rstr)
+    return np.where(inside, 0, d)
+
+
+def to_bin(d, bin_bp, nb):
+    """Bin index: 0..nb-1 upstream (far->near), nb gene, nb+1..2nb downstream; -1 outside."""
+    up = (d < 0) & (-d <= nb * bin_bp)
+    dn = (d > 0) & (d <= nb * bin_bp)
+    b = np.full(d.shape, -1, dtype=np.int64)
+    b[up] = nb - 1 - (-d[up] - 1) // bin_bp
+    b[d == 0] = nb
+    b[dn] = nb + 1 + (d[dn] - 1) // bin_bp
+    return b
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--input-dir', default=str(HERE))
+    ap.add_argument('--gene-gff', default=str(HERE / 'J702.liftoff.gff3'))
+    ap.add_argument('--window-kb', type=int, default=100)
+    ap.add_argument('--bin-kb', type=int, default=5)
+    ap.add_argument('--permutations', type=int, default=10000)
+    ap.add_argument('--seed', type=int, default=20261119)
+    ap.add_argument('--out-prefix', default='j702_active_TE_gene_distance')
+    a = ap.parse_args()
+    root = Path(a.input_dir); rng = np.random.default_rng(a.seed)
+    bin_bp = a.bin_kb * 1000; nb = a.window_kb // a.bin_kb; nbins = 2 * nb + 1
+
+    genes = load_genes(a.gene_gff)
+    events = perm.load_events(root)['Active TEs']
+    nongap, gaps = {}, {}
+    for c in LENS:
+        nongap[c], gaps[c] = perm.non_gap_intervals(c)
+
+    rows = []
+    for sample, c, s, e, vid in events:
+        if any(s < y and x < e for x, y in gaps[c]):
+            continue
+        rows.append(dict(MA_line=sample, chrom=c, pos0=s, TE_insertion_ID=vid))
+    obs = pd.DataFrame(rows)
+    obs['signed_distance_bp'] = 0
+    for c, g in obs.groupby('chrom'):
+        obs.loc[g.index, 'signed_distance_bp'] = signed_distance(genes[c], g.pos0.to_numpy())
+    obs['bin'] = to_bin(obs.signed_distance_bp.to_numpy(), bin_bp, nb)
+    obs['class'] = np.select([obs.signed_distance_bp == 0, obs.bin < 0, obs.signed_distance_bp < 0],
+                             ['genic', f'>{a.window_kb}kb', 'upstream'], 'downstream')
+    obs_counts = np.bincount(obs.bin[obs.bin >= 0], minlength=nbins)
+    n = len(obs)
+
+    # null: uniform non-gap positions, same chromosome counts
+    null = np.zeros((a.permutations, nbins), dtype=np.int32)
+    null_out = np.zeros(a.permutations, dtype=np.int32)
+    for c, k in obs.chrom.value_counts().items():
+        iv = np.array(nongap[c], dtype=np.int64)
+        lens = iv[:, 1] - iv[:, 0]; cum = np.r_[0, np.cumsum(lens)]
+        chunk = max(1, 2_000_000 // k)
+        for r0 in range(0, a.permutations, chunk):
+            r1 = min(a.permutations, r0 + chunk)
+            u = rng.integers(0, cum[-1], size=(r1 - r0) * k)
+            j = np.searchsorted(cum, u, side='right') - 1
+            pos = iv[j, 0] + (u - cum[j])
+            b = to_bin(signed_distance(genes[c], pos), bin_bp, nb).reshape(r1 - r0, k)
+            rep = np.repeat(np.arange(r1 - r0), k)
+            ok = b.ravel() >= 0
+            np.add.at(null, (r0 + rep[ok], b.ravel()[ok]), 1)
+            null_out[r0:r1] += (b < 0).sum(1)
+    mean = null.mean(0); lo = np.quantile(null, .025, axis=0); hi = np.quantile(null, .975, axis=0)
+    p_hi = (1 + (null >= obs_counts).sum(0)) / (a.permutations + 1)
+    p_lo = (1 + (null <= obs_counts).sum(0)) / (a.permutations + 1)
+
+    # labels
+    def label(i):
+        if i == nb:
+            return 'gene'
+        if i < nb:
+            return f'up_{(nb - i) * a.bin_kb}-{(nb - i - 1) * a.bin_kb}kb'
+        return f'down_{(i - nb - 1) * a.bin_kb}-{(i - nb) * a.bin_kb}kb'
+    tab = pd.DataFrame(dict(bin=[label(i) for i in range(nbins)], observed=obs_counts,
+                            null_mean=mean, null_95lo=lo, null_95hi=hi,
+                            fold=obs_counts / mean, p_enrichment=p_hi, p_depletion=p_lo,
+                            p_two_sided=np.minimum(1, 2 * np.minimum(p_hi, p_lo))))
+    tab.to_csv(root / f'{a.out_prefix}.bins.tsv', sep='\t', index=False)
+    obs.to_csv(root / f'{a.out_prefix}.insertions.tsv', sep='\t', index=False)
+
+    # summary groups
+    def grp(sel):
+        o = obs_counts[sel].sum(); x = null[:, sel].sum(1)
+        return o, x.mean(), np.quantile(x, .025), np.quantile(x, .975), \
+            min(1, 2 * min((1 + (x >= o).sum()), (1 + (x <= o).sum())) / (a.permutations + 1))
+    sels = {'Genic': [nb], 'Upstream 0-5kb': [nb - 1], 'Downstream 0-5kb': [nb + 1],
+            f'Upstream 0-{a.window_kb}kb': list(range(nb)),
+            f'Downstream 0-{a.window_kb}kb': list(range(nb + 1, nbins))}
+    summ = pd.DataFrame([dict(group=k, observed=v[0], null_mean=v[1], null_95lo=v[2], null_95hi=v[3],
+                              fold=v[0] / v[1], p_two_sided=v[4]) for k, v in
+                         ((k, grp(s)) for k, s in sels.items())])
+    summ.loc[len(summ)] = dict(group=f'>{a.window_kb}kb from any gene', observed=int((obs.bin < 0).sum()),
+                               null_mean=null_out.mean(), null_95lo=np.quantile(null_out, .025),
+                               null_95hi=np.quantile(null_out, .975),
+                               fold=(obs.bin < 0).sum() / null_out.mean(), p_two_sided=np.nan)
+    summ.to_csv(root / f'{a.out_prefix}.summary.tsv', sep='\t', index=False)
+
+    # ---- plot ----
+    plt.rcParams.update({'font.family': 'sans-serif',
+                         'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'],
+                         'font.size': 8, 'axes.linewidth': 0.7, 'pdf.fonttype': 42,
+                         'svg.fonttype': 'none'})
+    x = np.arange(nbins) - nb
+    cols = np.where(x == 0, '#0d9878', np.where(x < 0, '#5b7fa6', '#c07a3a'))
+    fig, ax = plt.subplots(figsize=(7.0, 3.0))
+    ax.bar(x, obs_counts, width=0.85, color=cols, edgecolor='none', zorder=2)
+    ax.step(np.r_[x - .5, x[-1] + .5], np.r_[mean, mean[-1]], where='post', color='#202020',
+            lw=0.8, ls=(0, (3, 2)), zorder=3)
+    for xi, o, q in zip(x, obs_counts, tab.p_two_sided):
+        if o and q < 0.05:
+            ax.text(xi, o + 0.3, '*', ha='center', va='bottom', fontsize=8)
+    ax.set_title(f'Observed active TE insertions (n = {n}; {int((obs.bin < 0).sum())} lie '
+                 f'>{a.window_kb} kb from any gene, not shown)', loc='left', fontsize=9)
+    ax.legend([Patch(color='#5b7fa6'), Patch(color='#0d9878'), Patch(color='#c07a3a'),
+               Line2D([], [], color='#202020', lw=0.8, ls=(0, (3, 2)))],
+              ['Upstream (5′)', 'Gene body', 'Downstream (3′)',
+               f'Random expectation (mean of {a.permutations:,})'],
+              frameon=False, fontsize=7.5, loc='upper right')
+
+    ticks = [-nb, -nb // 2, 0, nb // 2, nb]
+    ax.set_xticks(ticks, [f'−{a.window_kb} kb', f'−{a.window_kb // 2} kb', 'Gene',
+                          f'+{a.window_kb // 2} kb', f'+{a.window_kb} kb'])
+    ax.set_xlabel(f'Position relative to nearest gene ({a.bin_kb} kb bins; '
+                  'upstream = 5′ of TSS, strand-aware)', fontsize=8.5)
+    ax.set_ylim(0, max(obs_counts.max(), mean.max()) * 1.15)
+    ax.set_ylabel('Insertions per bin', fontsize=8.5)
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.set_axisbelow(True); ax.grid(axis='y', lw=0.5, alpha=0.25)
+    ax.set_xlim(-nb - 0.8, nb + 0.8)
+    fig.text(0.01, 0.005, '* empirical two-sided p < 0.05 vs random placement (per bin, uncorrected)',
+             fontsize=6.5, color='#444')
+    fig.tight_layout(pad=0.4, rect=[0, 0.02, 1, 1])
+    for ext in ['png', 'pdf', 'svg']:
+        fig.savefig(root / f'{a.out_prefix}.{ext}', dpi=600 if ext == 'png' else None,
+                    bbox_inches='tight', pad_inches=0.03)
+    plt.close(fig)
+    pd.set_option('display.width', 200)
+    print(summ.to_string(index=False))
+    print(tab[tab.observed > 0].to_string(index=False))
+
+
+if __name__ == '__main__':
+    main()
