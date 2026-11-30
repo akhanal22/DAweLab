@@ -31,6 +31,13 @@ Dots = per-line values on that line's own regions.
   partition priority Centromere > Knob180 > CDS > UTR > Intron > other genic >
   Intergenic. Each part is shuffled like intergenic (-noOverlapping -maxTries 10000,
   largest first). Adds a _genic suffix to output prefix / work dir.
+--sv-fraction: validated SVs are NOT reduced to a midpoint. Each SV adds the fraction
+  of its reference span (deletion = deleted bp, insertion = its 1 bp site; AGP-gap bp
+  removed from the span) that lies in a region, e.g. a 10 kb deletion with 4 kb in a
+  knob adds 0.4 to Knob180. Observed regions are the disjoint priority sets
+  (Centromere > Knob180 > CDS > UTR > Intron > other genic > Intergenic), so each SV
+  sums to 1 over them; shuffled regions get the fraction of each SV they cover.
+  SNVs / indels are unchanged (points). Adds a _svfrac suffix.
 """
 import argparse
 import glob
@@ -70,6 +77,32 @@ def _light(h, f=0.62):
     return '#%02x%02x%02x' % tuple(round(v + (255 - v) * f) for v in (r, g, b))
 
 _W = {}
+SV = 'Validated SVs'
+
+
+def cov_arrays(iv):
+    """merged sorted disjoint intervals -> (starts, ends, cumulative bp before each start)."""
+    a = np.array(iv, np.int64).reshape(-1, 2)
+    return a[:, 0], a[:, 1], np.r_[0, np.cumsum(a[:, 1] - a[:, 0])]
+
+
+def cov_at(x, ca):
+    """bp of the interval set in [0, x) for every x."""
+    st, en, cum = ca
+    if len(st) == 0:
+        return np.zeros(len(x), np.int64)
+    j = np.searchsorted(st, x, side='right') - 1
+    jj = np.maximum(j, 0)
+    return np.where(j >= 0, cum[jj] + np.minimum(x - st[jj], en[jj] - st[jj]), 0)
+
+
+def frac_in(sv, iv):
+    """sum over SVs of (bp of SV inside iv) / (SV span without gap bp)."""
+    s, e, w = sv
+    if len(s) == 0 or not iv:
+        return 0.0
+    ca = cov_arrays(merge(iv))
+    return float(((cov_at(e, ca) - cov_at(s, ca)) / w).sum())
 
 
 def one_shuffle(i):
@@ -95,6 +128,9 @@ def one_shuffle(i):
                 tot += bp(iv)
                 arr = as_arrays(iv)
                 for cls in ALL:
+                    if cls == SV and w['svint'] is not None:
+                        row[f'{r}|{cls}|{l}'] += frac_in(w['svint'][l][c], iv)
+                        continue
                     m = w['mid'][cls][l][c]
                     row[f'{r}|{cls}|{l}'] += int(hit(m, m + 1, arr).sum())
             row[f'{r}|bp|{l}'] = tot
@@ -126,6 +162,9 @@ def main():
     ap.add_argument('--genic-parts', action='store_true',
                     help='add CDS, UTR and intron regions (CDS.bed, UTR.bed, intron.bed in --input-dir); '
                          'adds a _genic suffix to output prefix / work dir')
+    ap.add_argument('--sv-fraction', action='store_true',
+                    help='count each validated SV as the fraction of its span in each region instead of '
+                         'its midpoint; adds a _svfrac suffix to output prefix / work dir')
     a = ap.parse_args()
     if a.genome_wide:
         if a.out_prefix == 'j702_region_perline_badbin_knob':
@@ -163,6 +202,12 @@ def main():
         EXTRA.update({r: ['-noOverlapping', '-maxTries', '10000'] for r in PARTS})
         s08.REAL = REAL
         s08.REGIONS = [x for r in REAL for x in (r, SHUF[r])]
+    if a.sv_fraction:
+        if a.out_prefix.startswith('j702_region_perline_badbin_knob') and not a.out_prefix.endswith('_svfrac'):
+            a.out_prefix += '_svfrac'
+        if a.work_dir.startswith(str(HERE / 'perline_badbin_knob')) and not a.work_dir.endswith('_svfrac'):
+            a.work_dir += '_svfrac'
+        s08.YLABEL[SV] = 'SVs per Mb per MA line\n(fraction of SV span in region)'
     parts = [r for r in PARTS if r in REAL]
     root, wd = Path(a.input_dir), Path(a.work_dir)
 
@@ -264,6 +309,19 @@ def main():
             for c in LENS:
                 m = np.array(mid[cls][l][c], np.int64)
                 mid[cls][l][c] = m[~hit(m, m + 1, gap_arr[c])]
+    svint = None
+    if a.sv_fraction:                       # SV spans, gap bp removed from the denominator
+        raw = {l: {c: [] for c in LENS} for l in SAMPLES}
+        for sample, c, s, e, _ in events[SV]:
+            raw[sample][c].append((s, max(e, s + 1)))
+        svint = {l: {} for l in SAMPLES}
+        for l in SAMPLES:
+            for c in LENS:
+                se = np.array(raw[l][c], np.int64).reshape(-1, 2)
+                gca = cov_arrays(gaps[c])
+                w = (se[:, 1] - se[:, 0]) - (cov_at(se[:, 1], gca) - cov_at(se[:, 0], gca))
+                keep = w > 0
+                svint[l][c] = (se[keep, 0], se[keep, 1], w[keep].astype(float))
 
     # ---- observed partition, per line on its own regions ----
     counts, totals, own_bad = defaultdict(int), defaultdict(int), defaultdict(int)
@@ -273,7 +331,26 @@ def main():
                 'Genic': {c: as_arrays(gen[c]) for c in LENS}}
         for r in parts:
             feat[r] = {c: as_arrays(part[l][r][c]) for c in LENS}
+        if svint is not None:               # disjoint priority sets for fractional SV counts
+            disj = {}
+            for c in LENS:
+                done = list(cen[c]); disj[('Centromere', c)] = cen[c]
+                disj[('Knob180', c)] = subtract(knob[l][c], merge(done)); done += knob[l][c]
+                for r in parts:
+                    disj[(r, c)] = part[l][r][c]; done += part[l][r][c]
+                disj[('Genic', c)] = subtract(list(gen[c]), merge(gaps[c] + done))
+                disj[('Intergenic', c)] = ig[l][c]
         for cls in ALL:
+            if cls == SV and svint is not None:
+                for c in LENS:
+                    sv = svint[l][c]
+                    own_bad[(cls, l)] += frac_in(sv, bad[l][c])
+                    tot = 0.0
+                    for r in ['Centromere', 'Knob180'] + parts + ['Genic', 'Intergenic']:
+                        f = frac_in(sv, disj[(r, c)]); counts[(cls, l, r)] += f; tot += f
+                    totals[(cls, l)] += len(sv[0])
+                    assert abs(tot - len(sv[0])) < 1e-6, (l, c, tot, len(sv[0]))
+                continue
             for c in LENS:
                 m = mid[cls][l][c]
                 own_bad[(cls, l)] += int(hit(m, m + 1, as_arrays(bad[l][c])).sum())
@@ -287,7 +364,7 @@ def main():
 
     # ---- shuffles ----
     global _W
-    _W = dict(bedtools=a.bedtools, wd=wd, beds=beds, excl_bed=excl_bed, mid=mid, cen=cen,
+    _W = dict(bedtools=a.bedtools, wd=wd, beds=beds, excl_bed=excl_bed, mid=mid, cen=cen, svint=svint,
               chrom_flag=[] if a.genome_wide else ['-chrom'])
     rows = []
     with mp.get_context('fork').Pool(a.threads) as pool:
@@ -312,7 +389,8 @@ def main():
             Rbp = sum(rbp[l][r] for l in SAMPLES)                  # line-bp summed over lines
             obs_fold = (k / n) / (ks / ns)
             obs_den = k / (Rbp / 1e6)
-            p_f = fisher_exact([[k, n - k], [ks, ns - ks]])[1] if cls != 'SNVs' else np.nan
+            kr = int(round(k))                                       # fractional SV counts -> nearest integer
+            p_f = fisher_exact([[kr, n - kr], [ks, ns - ks]])[1] if cls != 'SNVs' else np.nan
             res.append(dict(category=cls, region=r, n_class=n, class_in_region=k, n_SNV=ns, SNV_in_region=ks,
                             region_bp=Rbp, fold_vs_SNV=obs_fold, per_Mb_per_line=obs_den, p_fisher=p_f))
             for l in SAMPLES:

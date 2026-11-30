@@ -1,9 +1,9 @@
-Manuscript text for figure j702_region_perline_badbin_knob_allchr_genomewide_genic.density.{png,pdf,svg}
-Script : 09-region_enrichment_perline_badbin_knob.py --genome-wide --knob-chroms all --genic-parts
+Manuscript text for figure j702_region_perline_badbin_knob_allchr_genomewide_pieces1Mb_genic.density.{png,pdf,svg}
+Script : 09-region_enrichment_perline_badbin_knob.py --genome-wide --knob-chroms all --genic-parts --knob-piece-mb 1
          (plotting helpers in 08-region_enrichment_badbin_knob.py)
-Run    : sbatch 09-run_perline_genomewide_allchr_genic.sh   (job 50638007, 1,000 shuffles)
+Run    : sbatch 09-run_perline_genomewide_allchr_genic_pieces1Mb.sh (job 50664624, 1,000 shuffles)
 Redraw : add --plot-only to the command above
-Tables : j702_region_perline_badbin_knob_allchr_genomewide_genic.tsv / .per_line.tsv / .null.tsv
+Tables : j702_region_perline_badbin_knob_allchr_genomewide_pieces1Mb_genic.tsv / .per_line.tsv / .null.tsv
 =====================================================================================================
 
 METHODS
@@ -41,7 +41,11 @@ Expected densities were obtained from 1,000 random shuffles of each region with 
 v2.31.1 (-noOverlapping), performed separately for each line. Every interval could be placed
 anywhere on chromosomes 1-10 except that line's bad bins and AGP gaps. All six regions were
 shuffled with the same criteria. CDS, UTR, intron and intergenic intervals were supplied
-largest-first, with -maxTries 10000, so that all intervals could be placed. Mutations in a
+largest-first, with -maxTries 10000, so that all intervals could be placed. For the shuffle only,
+knob180 blocks were first cut into consecutive pieces of at most 1 Mb (207-210 pieces per line,
+same total length; the real knob180 region was not changed). Without this, the largest blocks
+(up to 26.3 Mb, on chromosome 7) must fit whole between chromosome ends, gaps and bad bins, so
+shuffled knob180 sequence would rarely reach chromosome ends. Mutations in a
 shuffled knob180 region were counted only if they did not fall in a real centromere, matching the
 rule for the real knob180. Only a line's own mutations were counted against its real and shuffled
 regions.
@@ -61,12 +65,12 @@ five line-level estimates, calculated using Student's t-distribution. Analyses u
 
 
 RESULTS (observed vs shuffled, mutations per Mb per MA line)
-SNVs were depleted in knob180 arrays (0.83 vs 1.56) and in all three gene features (CDS 0.67,
+SNVs were depleted in knob180 arrays (0.83 vs 1.55) and in all three gene features (CDS 0.67,
 UTR 0.65, intron 0.85, each vs 1.55; all p < 0.001). Indels were depleted in knob180 arrays
-(0.125 vs 0.428) and CDS (0.134 vs 0.442; both p < 0.001), enriched in UTRs (0.722 vs 0.444,
+(0.125 vs 0.441) and CDS (0.134 vs 0.442; both p < 0.001), enriched in UTRs (0.722 vs 0.444,
 p < 0.001), and not different from shuffled in introns (0.453 vs 0.442, p = 0.692). Validated SVs
-were enriched in knob180 arrays (0.097 vs 0.043, p = 0.002), CDS (0.199 vs 0.048, p < 0.001),
-UTRs (0.404 vs 0.048, p < 0.001; ~8.5-fold) and introns (0.079 vs 0.048, p = 0.003). Centromeric
+were enriched in knob180 arrays (0.097 vs 0.047, p < 0.001), CDS (0.199 vs 0.048, p < 0.001),
+UTRs (0.404 vs 0.047, p < 0.001; ~8.6-fold) and introns (0.079 vs 0.048, p = 0.003). Centromeric
 densities did not differ from shuffled centromeres (SNVs 1.79 vs 1.56, p = 0.106; indels 0.32 vs
 0.44, p = 0.164; SVs 0.078 vs 0.047, p = 0.279). In intergenic sequence, SNVs (1.66 vs 1.55) and
 indels (0.459 vs 0.441) were slightly higher than shuffled, and SVs lower (0.037 vs 0.048; all
@@ -80,8 +84,9 @@ regions. Panels show (left) SNVs (n = 17,115), (middle) indels of 1-50 bp (n = 4
 read-validated SVs >50 bp (n = 523), as mutations per Mb per MA line. Dark bars show the observed
 density in each region; knob180 arrays are from all ten chromosomes. Light bars of the same colour
 show the mean density in the same regions after 1,000 random genome-wide shuffles with bedtools
-shuffle, which excluded each line's bad bins and assembly gaps. Regions and shuffles were defined
-separately for each MA line, and each mutation is counted at its midpoint. Densities are total
-mutations divided by region size summed over the five lines. Dots, individual MA lines; error
-bars, 95% t-based confidence intervals of the line mean.
-Brackets, two-sided empirical permutation test, observed vs shuffled (1,000 shuffles).
+shuffle, which excluded each line's bad bins and assembly gaps; knob180 blocks were cut into
+pieces of at most 1 Mb for shuffling. Regions and shuffles were defined separately for each MA
+line, and each mutation is counted at its midpoint. Densities are total mutations divided by
+region size summed over the five lines. Dots, individual MA lines; error bars, 95% t-based
+confidence intervals of the line mean. Brackets, two-sided empirical permutation test, observed
+vs shuffled (1,000 shuffles).

@@ -62,6 +62,7 @@ CENTROMERES, raw_knob, as_arrays, hit = s06.CENTROMERES, s06.raw_knob, s06.as_ar
 
 KNOB_CHROMS = ['chr7_RagTag', 'chr8_RagTag']
 KNOB_LABEL = 'Knob180 chr7+8'   # legend label; script 09 overrides for --knob-chroms all
+YLABEL = {}                      # per-class y-axis label overrides for plot_density (script 09 --sv-fraction)
 REAL = ['Knob180', 'Centromere', 'Intergenic']
 SHUF = {r: f'Shuffled {r.lower()}' for r in REAL}
 REGIONS = [x for r in REAL for x in (r, SHUF[r])]
@@ -317,7 +318,7 @@ def plot_density(res, idf, N, knob_mb, root, prefix, step=0.12, width=None, fs=6
         ax.set_xlim(-half, half)
         n = int(res.loc[res.category == cls, 'n_class'].iloc[0])
         ax.set_title(f'{names[cls]} (n = {n:,})', fontsize=title_fs)
-        ax.set_ylabel(f'{names[cls].split()[0]} per Mb per MA line', fontsize=ylab_fs)
+        ax.set_ylabel(YLABEL.get(cls, f'{names[cls].split()[0]} per Mb per MA line'), fontsize=ylab_fs)
         ax.tick_params(labelsize=ylab_fs - 1)
     handles, labels = legend_items(N, knob_mb)
     ncol = leg_ncol or (8 if len(handles) <= 8 else (len(handles) + 1) // 2)
