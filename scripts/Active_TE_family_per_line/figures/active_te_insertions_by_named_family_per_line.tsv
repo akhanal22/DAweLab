@@ -1,0 +1,18 @@
+panel	family	feature_type	EDTA_classification	B73D1	B73D2	B73D4	B73D7c1	B73D10	total
+Mutator (DTM)	DTM_Zm00796	Mutator_TIR_transposon	MITE/DTM	37	37	37	23	20	154
+PIF/Harbinger (DTH)	DTH_ZM00358	PIF_Harbinger_TIR_transposon	MITE/DTH	4	7	10	10	5	36
+PIF/Harbinger (DTH)	TE_00004831	PIF_Harbinger_TIR_transposon	MITE/DTH	0	0	6	0	0	6
+PIF/Harbinger (DTH)	TE_00013093	PIF_Harbinger_TIR_transposon	MITE/DTH	6	0	0	0	0	6
+PIF/Harbinger (DTH)	TE_00013054	PIF_Harbinger_TIR_transposon	MITE/DTH	0	5	0	0	0	5
+PIF/Harbinger (DTH)	TE_00016030	PIF_Harbinger_TIR_transposon	MITE/DTH	0	0	0	0	4	4
+PIF/Harbinger (DTH)	DTH_ZM00355	PIF_Harbinger_TIR_transposon	MITE/DTH	0	0	1	1	0	2
+PIF/Harbinger (DTH)	TE_00016291	PIF_Harbinger_TIR_transposon	MITE/DTH	2	0	0	0	0	2
+PIF/Harbinger (DTH)	DTH_ZM00073	PIF_Harbinger_TIR_transposon	MITE/DTH	0	0	1	0	0	1
+hAT (DTA)	DTA_ZM00039	hAT_TIR_transposon	DNA/DTA	3	1	0	3	2	9
+hAT (DTA)	DTA_ZM00243	hAT_TIR_transposon	MITE/DTA	4	2	0	2	1	9
+hAT (DTA)	DTA_ZM00073	hAT_TIR_transposon	MITE/DTA	1	0	3	0	0	4
+hAT (DTA)	DTA_ZM00210	hAT_TIR_transposon	MITE/DTA	1	0	0	0	2	3
+hAT (DTA)	DTA_ZM00195	hAT_TIR_transposon	MITE/DTA	0	0	0	1	0	1
+LTR retrotransposons (RLC, Copia; RLG, Gypsy)	RLC_giepum	Copia_LTR_retrotransposon	LTR/Copia	0	5	2	0	0	7
+LTR retrotransposons (RLC, Copia; RLG, Gypsy)	RLG_prem1	Gypsy_LTR_retrotransposon	LTR/Gypsy	1	0	1	1	2	5
+LTR retrotransposons (RLC, Copia; RLG, Gypsy)	RLC_nowuv	Copia_LTR_retrotransposon	LTR/Copia	0	1	0	0	0	1
