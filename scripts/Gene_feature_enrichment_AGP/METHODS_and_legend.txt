@@ -1,0 +1,76 @@
+Manuscript text for figure j702_AGP_enrichment_single_chart_clear_numbers.{png,pdf,svg}
+Scripts: 01-run_agp_gap_excluded_permutation.py  (null model; --permutations 10000 --seed 20261117)
+             -> j702_AGP_gap_excluded_permutation_results.tsv (pooled), j702_AGP_gap_excluded_individual_enrichments.tsv
+                (per MA line), j702_AGP_gap_overlapping_observed_variants.tsv (none)
+         02-enrichment_plot.py  (draws the figure from the two tables)
+Feature BEDs: CDS.bed, UTR.bed, intron.bed, intergenic.bed from J702.liftoff.gff3
+         (sv_detection_after_t2t/14-proportion.sh; bedtools sort/merge/subtract/complement)
+Inputs : private_biallelic_snps.exactly_one_line.chr1-10.vcf.gz, private_biallelic_indels.all_sizes.exactly_one_line.chr1-10.vcf.gz,
+         insertion_validation_with_cigar_with500kbfilteredvcfagainstj702.tsv, deletion_validation_withcigar_for500kbfilteredvcfagainstj702.tsv,
+         active_TE_J702_reference_insertion_sites.tsv; RagTag AGP U gaps of J702 (embedded in script 01)
+=====================================================================================================
+
+METHODS
+Enrichment of private mutations in gene features
+
+We tested whether private mutations fall in coding sequence, UTRs, introns and intergenic sequence
+more or less often than expected from the size of each feature. Four classes of private mutations
+from the five MA lines (B73D1, B73D2, B73D4, B73D7c1, B73D10) on J702 chromosomes 1-10 were used:
+SNVs (n = 17,115), indels of 1-50 bp (n = 4,854), validated SVs larger than 50 bp (n = 523) and
+active TE insertions (n = 255). SNVs and indels were DeepVariant calls carried by exactly one MA
+line. An SV was validated when its read-depth ratio was >= 0.70 and all junction and spanning-read
+checks passed. Active TE insertions were represented by their insertion sites in J702.
+
+Gene features came from the Liftoff annotation of J702 (B73 NAM v5 gene models lifted onto J702).
+CDS was the merged CDS features. UTR was the merged 5' and 3' UTR features with CDS removed. Intron
+was the merged gene spans (gene, pseudogene and ncRNA_gene) with all exons, CDS and UTRs removed.
+Intergenic was the rest of chromosomes 1-10 outside genes. Feature sizes were 43.3 Mb (CDS),
+20.8 Mb (UTR), 108.9 Mb (intron) and 2,019 Mb (intergenic). Intervals were built with bedtools
+(sort, merge, subtract, complement).
+
+Each mutation was represented by the sequence it affects. SNVs, insertions (indels, SVs) and
+active TE insertions were represented by their position. Deletions were represented by the deleted
+bases. A mutation was counted in a feature if it overlapped that feature by at least 1 bp, so a
+deletion that spans two features was counted in both. The 28 RagTag scaffold gaps (AGP U gaps;
+2,800 bp) were excluded from the analysis; no observed mutation overlapped a gap.
+
+Expected counts came from 10,000 random placements. In each placement, every mutation was moved
+to a uniformly random position on its own chromosome, keeping its MA line and its length, and
+avoiding AGP gaps. For each mutation length we computed the exact probability that an interval of
+that length placed uniformly on the non-gap sequence of the chromosome overlaps the feature. We
+then drew the number of overlapping mutations from a binomial distribution in each replicate. This
+is equivalent to placing each mutation independently at a uniformly random allowed position. The
+expected count was the mean over the 10,000 replicates and fold enrichment was observed / expected.
+One-sided empirical p values were p_enrich = (1 + #{null >= obs}) / (N + 1) and
+p_deplete = (1 + #{null <= obs}) / (N + 1), with N = 10,000, and the two-sided p value was
+min(1, 2 x min(p_enrich, p_deplete)). P values were corrected with the Benjamini-Hochberg method
+across the 16 tests (4 mutation classes x 4 features). For each MA line, fold enrichment was also
+calculated as that line's observed count divided by its expected count; the figure shows these
+values and the 95% t-based confidence interval of their mean (df = 4). Analyses used Python 3.10
+(NumPy, pandas, SciPy, statsmodels, Matplotlib).
+
+
+RESULTS (observed vs mean of 10,000 random placements)
+SNVs were depleted in all genic features and slightly enriched in intergenic sequence: CDS 144 vs
+338.2 expected (0.43-fold), UTR 67 vs 162.8 (0.41-fold), intron 464 vs 851.5 (0.54-fold) and
+intergenic 16,440 vs 15,762.8 (1.04-fold); q < 0.001 for all four. Indels were depleted in CDS
+(29 vs 96.6; 0.30-fold, q < 0.001) and enriched in UTRs (78 vs 46.3; 1.68-fold, q < 0.001), and
+were not different from random in introns (1.02-fold, q = 0.77) or intergenic sequence (1.01-fold,
+q = 0.07). In contrast, validated SVs were enriched in all genic features: CDS 48 vs 17.1
+(2.81-fold), UTR 50 vs 10.7 (4.65-fold), each q < 0.001, and intron 47 vs 30.9 (1.52-fold,
+q = 0.006), and were depleted in intergenic sequence (397 vs 484.0; 0.82-fold, q < 0.001). Active
+TE insertions showed the strongest genic enrichment: CDS 34 vs 5.1 (6.69-fold), UTR 35 vs 2.4
+(14.4-fold), each q < 0.001, and intron 27 vs 12.7 (2.12-fold, q = 0.002), with depletion in
+intergenic sequence (159 vs 234.7; 0.68-fold, q < 0.001).
+
+
+FIGURE LEGEND
+Enrichment of private mutations in gene features of J702. Bars show fold enrichment (observed /
+expected) of SNVs, indels (1-50 bp), validated SVs (>50 bp) and active TE insertions from the five
+MA lines in CDS, UTRs, introns and intergenic sequence of the Liftoff gene annotation (chromosomes
+1-10). Expected counts are the mean of 10,000 random placements of the mutations on their own
+chromosome (same MA line and length), excluding assembly (AGP) gaps; a mutation is counted in a
+feature if it overlaps it by at least 1 bp. Dots, the five MA lines (each line's observed /
+expected). Error bars, 95% t-based confidence interval of the line mean. Dashed line, fold
+enrichment of 1 (no enrichment). * Benjamini-Hochberg q < 0.05 (two-sided empirical test,
+corrected across the 16 tests).
