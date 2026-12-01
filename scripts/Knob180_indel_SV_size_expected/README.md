@@ -1,6 +1,9 @@
 # knob180 indel and SV sizes: observed vs random expectation
 
-Makes `knob180_indel_SV_sizes_with_expected.{png,pdf,svg}`. It shows private DeepVariant indels (1-50 bp) and
+Makes `knob180_indel_SV_sizes_with_expected_units.{png,pdf,svg}`: top panel as below, bottom panel = number of
+knob180 SVs per knob180 repeat-unit equivalent (SV length / local unit length, from the breakpoint table of
+`permutation/10-knob180_sv_breakpoints.py`, deletions and insertions stacked). Without `--units-table` the script
+makes the top panel alone (`knob180_indel_SV_sizes_with_expected.*`). The top panel shows private DeepVariant indels (1-50 bp) and
 validated SyRI SVs (>50 bp) that overlap knob180 repeats, one bar per exact size (x linear to 50 bp and log above;
 y log). The dashed line is the mean of 10,000 random placements of all calls (same MA line, type and size), outside
 AGP gaps and SyRI 500 kb bad bins. Asterisks mark bins with observed calls and two-sided empirical p < 0.05.
@@ -22,7 +25,8 @@ python plot_knob_size_expected.py --shuffles 10000 --seed 20261130 \
     --out knob/knob180_indel_SV_sizes_expected                       # ~20 s
 python plot_knob_cen_size_exact.py --layout knob \
     --expected knob/knob180_indel_SV_sizes_expected.fine.tsv \
-    --out knob/knob180_indel_SV_sizes_with_expected
+    --units-table permutation/j702_knob180_SV_breakpoints_ownanno_TABLE.tsv \
+    --out knob/knob180_indel_SV_sizes_with_expected_units
 ```
 Needs Python 3 (numpy, matplotlib).
 
@@ -34,6 +38,7 @@ Needs Python 3 (numpy, matplotlib).
 - `J702_flip.fa.mod.EDTA.TEanno.gff3` (knob180 = `Name=knob180`)
 - `<run-dir>/genome.txt` and `<run-dir>/<line>/excluded_gaps_badbins.bed` from the 09 run in
   `../Region_enrichment_allchr_knob_genic`
+- `j702_knob180_SV_breakpoints_ownanno_TABLE.tsv` (bottom panel; copy in `figures/`)
 - `plot_knob_cen_size_exact.py` (no `--layout knob`) also reads `<run-dir>/centromere.bed`
 
 ## Outputs

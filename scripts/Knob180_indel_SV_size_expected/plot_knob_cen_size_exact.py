@@ -66,6 +66,9 @@ def main():
     ap.add_argument("--expected", default=None,
                     help="knob layout only: <out>.fine.tsv from plot_knob_size_expected.py; adds the random "
                          "expectation as a dashed step line (per bp for 1-50, per doubling bin above 50)")
+    ap.add_argument("--units-table", default=None,
+                    help="knob layout only: j702_knob180_SV_breakpoints_ownanno_TABLE.tsv (script 10); adds a "
+                         "bottom panel = number of SVs per knob180 repeat-unit equivalent (column 'Units')")
     a = ap.parse_args()
 
     kd = defaultdict(list)
@@ -142,7 +145,11 @@ def main():
                          "xtick.major.size": 2.5, "ytick.major.size": 2.5, "pdf.fonttype": 42, "svg.fonttype": "none"})
     if a.layout == "knob":
         R = ("knob180",)
-        fig, ax0 = plt.subplots(1, 1, figsize=(2.6, 1.85 if a.expected else 1.45))
+        if a.units_table:
+            fig, (ax0, axu) = plt.subplots(2, 1, figsize=(2.6, 3.3),
+                                           gridspec_kw={"height_ratios": [1.35, 1], "hspace": 0.55})
+        else:
+            fig, ax0 = plt.subplots(1, 1, figsize=(2.6, 1.85 if a.expected else 1.45))
         axes = [ax0]
     else:
         fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.0), sharex=True, gridspec_kw={"hspace": 0.38})
@@ -159,7 +166,7 @@ def main():
         ax.yaxis.set_major_locator(mt.FixedLocator([1, 2, 5, 10, 20] if a.layout == "knob" else [1, 5, 20]))
         if a.expected and g == "knob180":
             # random expectation: one step per bp for 1-50, one flat segment per doubling bin above 50
-            floor = 0.05
+            floor = 0.1
             xs, ys, ann = [], [], []
             for l in list(open(a.expected))[1:]:
                 f_ = l.rstrip("\n").split("\t")
@@ -181,12 +188,14 @@ def main():
             ax.set_ylim(floor, ymax_e * 3.0)
             for xa, ya in ann:
                 ax.text(xa, ya * 1.08, "*", ha="center", va="bottom", fontsize=7, zorder=4)
-            fig.text(0.01, 0.005, "* empirical two-sided p < 0.05 vs random placement (per bin, uncorrected)",
+            fig.text(0.01, 0.005, ("* (top) " if a.units_table else "* ") +
+                     "empirical two-sided p < 0.05 vs random placement (per bin, uncorrected)",
                      fontsize=4.3, color="#444", va="bottom")
-            ax.yaxis.set_major_locator(mt.FixedLocator([0.1, 1, 2, 5, 10, 20, 50, 100]))
+            ax.yaxis.set_major_locator(mt.FixedLocator([1, 2, 5, 10, 20, 50, 100]))
+            ax.yaxis.set_minor_locator(mt.NullLocator())
         ax.yaxis.set_major_formatter(mt.FuncFormatter(lambda y, _: f"{y:g}"))
         ax.yaxis.set_minor_formatter(mt.NullFormatter())
-        ax.axvline(LIN, color="#222", lw=0.7, zorder=1)
+        ax.axvline(LIN, color="#222", lw=0.35 if a.expected else 0.7, zorder=1)
         ax.grid(axis="y", color="#ebebeb", lw=0.5, zorder=0)
         ax.set_axisbelow(True)
         ax.spines[["top", "right"]].set_visible(False)
@@ -235,7 +244,35 @@ def main():
             ax.get_legend().set_bbox_to_anchor((1.0, 1.02))
         for t in ax.get_legend().get_texts():
             t.set_fontsize(5)
-        fig.subplots_adjust(left=0.13, right=0.99, top=0.80 if a.expected else 0.97, bottom=0.2 if a.expected else 0.22)
+        if a.units_table:
+            # bottom panel: SVs per knob180 repeat-unit equivalent (length / local unit length, rounded)
+            import csv as _csv
+            rows_u = list(_csv.DictReader(open(a.units_table), delimiter="\t"))
+            un = {t: np.array([int(round(float(r["Units"]))) for r in rows_u if r["Type"] == t]) for t in ("DEL", "INS")}
+            umax = max(max(v) for v in un.values() if len(v))
+            xu = np.arange(1, umax + 2)
+            bot = np.zeros(len(xu))
+            for t, col, lab in (("DEL", ORANGE, "Deletions"), ("INS", "#F5B78E", "Insertions")):
+                cnt = np.array([(un[t] == k).sum() for k in xu])
+                axu.bar(xu, cnt, bottom=bot, width=0.8, color=col, ec="none", zorder=2,
+                        label=f"{lab} (n = {len(un[t])})")
+                bot += cnt
+            axu.set_xlim(0.3, umax + 1.2)
+            axu.set_xticks([1, 5, 10, 15, 20] + ([25] if umax >= 25 else []))
+            axu.yaxis.set_major_locator(mt.MaxNLocator(integer=True))
+            axu.set_ylim(0, bot.max() * 1.25)
+            axu.set_xlabel("knob180 repeat units (SV length / local unit length)", fontsize=6, labelpad=1.5)
+            axu.set_ylabel("SVs", fontsize=6, labelpad=1.5)
+            axu.tick_params(axis="both", labelsize=5.5, length=2, pad=1.5)
+            axu.grid(axis="y", color="#ebebeb", lw=0.5, zorder=0); axu.set_axisbelow(True)
+            axu.spines[["top", "right"]].set_visible(False)
+            axu.legend(frameon=False, fontsize=5, loc="upper right", handlelength=1.0, handletextpad=0.4,
+                       borderaxespad=0.1, labelspacing=0.25)
+            axu.set_title(f"knob180 SVs (n = {len(rows_u)})", loc="left", fontsize=6, fontweight="bold", pad=2)
+            fig.subplots_adjust(left=0.13, right=0.99, top=0.885, bottom=0.11)
+        else:
+            fig.subplots_adjust(left=0.13, right=0.99, top=0.80 if a.expected else 0.97,
+                                bottom=0.2 if a.expected else 0.22)
     else:
         axes[-1].set_xlabel("Size (bp; linear to 50, log above)", fontsize=6.5, labelpad=2)
         fig.supylabel("Calls per exact size", fontsize=6.5, x=0.01)
