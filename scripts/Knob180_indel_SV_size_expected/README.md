@@ -1,6 +1,9 @@
 # knob180 indel and SV sizes: observed vs random expectation
 
-**Publication figure: `knob180_SV_size_units.{png,pdf,svg}` (validated SVs only)**, made by
+**Publication figure: `knob180_indel_SV_sizes_with_expected_units.{png,pdf,svg}`** (indels + SVs on top,
+repeat units below; no heading, tight margins; command under "Run" below; text in `METHODS_and_legend.txt`).
+
+Alternative (validated SVs only): `knob180_SV_size_units.{png,pdf,svg}`, made by
 `plot_knob180_sv_size_units.py` from the saved tables (run the two commands below first):
 (a) SV size with the random expectation per doubling size bin and asterisks (p < 0.05);
 (b) SVs per knob180 repeat-unit equivalent, deletions and insertions stacked.

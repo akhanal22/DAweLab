@@ -147,7 +147,7 @@ def main():
         R = ("knob180",)
         if a.units_table:
             fig, (ax0, axu) = plt.subplots(2, 1, figsize=(2.6, 3.3),
-                                           gridspec_kw={"height_ratios": [1.35, 1], "hspace": 0.55})
+                                           gridspec_kw={"height_ratios": [1.35, 1], "hspace": 0.42})
         else:
             fig, ax0 = plt.subplots(1, 1, figsize=(2.6, 1.85 if a.expected else 1.45))
         axes = [ax0]
@@ -230,9 +230,9 @@ def main():
         ax.set_xlabel("Size (bp)", fontsize=6, labelpad=1.5)
         ax.set_ylabel("Calls (log)", fontsize=6, labelpad=1.5)
         ax.tick_params(axis="both", labelsize=5.5, length=2, pad=1.5)
-        if a.expected:
+        if a.expected and not a.units_table:
             fig.text(0.01, 0.99, "knob180", fontsize=6, fontweight="bold", va="top", ha="left")
-        else:
+        elif not a.units_table:
             ax.text(0.01, 0.97, "knob180", transform=ax.transAxes, fontsize=6, fontweight="bold", va="top")
         if a.expected:
             leg = ax.get_legend()
@@ -268,7 +268,7 @@ def main():
             axu.spines[["top", "right"]].set_visible(False)
             axu.legend(frameon=False, fontsize=5, loc="upper right", handlelength=1.0, handletextpad=0.4,
                        borderaxespad=0.1, labelspacing=0.25)
-            axu.set_title(f"knob180 SVs (n = {len(rows_u)})", loc="left", fontsize=6, fontweight="bold", pad=2)
+            axu.set_title(f"Validated SVs (n = {len(rows_u)})", loc="left", fontsize=6, fontweight="bold", pad=2)
             fig.subplots_adjust(left=0.13, right=0.99, top=0.885, bottom=0.11)
         else:
             fig.subplots_adjust(left=0.13, right=0.99, top=0.80 if a.expected else 0.97,
@@ -277,8 +277,9 @@ def main():
         axes[-1].set_xlabel("Size (bp; linear to 50, log above)", fontsize=6.5, labelpad=2)
         fig.supylabel("Calls per exact size", fontsize=6.5, x=0.01)
         fig.subplots_adjust(left=0.13, right=0.98, top=0.94, bottom=0.17)
+    tight = dict(bbox_inches="tight", pad_inches=0.02) if a.units_table else {}
     for ext in ("png", "pdf", "svg"):
-        fig.savefig(f"{a.out}.{ext}", dpi=600 if ext == "png" else None)
+        fig.savefig(f"{a.out}.{ext}", dpi=600 if ext == "png" else None, **tight)
 
 
 if __name__ == "__main__":
