@@ -62,7 +62,8 @@ for title, pref in PANELS:
 assert sum(len(f) for _, f in groups) == len(counts), "family without a panel"
 
 nrow = [len(f) for _, f in groups]
-ROW, GAP, TOP, BOT, W, LEFT = 0.092, 0.25, 0.17, 0.12, 2.6, 0.58     # inches (GAP holds x tick labels)
+ROW, GAP, TOP, BOT, LEFT, AXW, RIGHT = 0.092, 0.25, 0.06, 0.12, 0.58, 1.9, 0.62   # inches (GAP holds x tick labels)
+W = LEFT + AXW + RIGHT                  # RIGHT holds the line legend
 HDR, BGAP = 0.24, 0.12                 # panel-letter header height; extra gap before panel B (x label of A)
 PANEL_START = {0: ("A", "DNA transposons"), 3: ("B", "RNA transposons")}
 H = TOP + BOT + ROW * sum(nrow) + GAP * (len(groups) - 1) + HDR * len(PANEL_START) + BGAP
@@ -74,7 +75,7 @@ for i, n in enumerate(nrow):
             ytop -= BGAP
         headers.append((i, ytop))
         ytop -= HDR
-    axes.append(fig.add_axes([LEFT / W, (ytop - ROW * n) / H, (W - LEFT - 0.12) / W, ROW * n / H]))
+    axes.append(fig.add_axes([LEFT / W, (ytop - ROW * n) / H, AXW / W, ROW * n / H]))
     ytop -= ROW * n + GAP
 rows = [("panel", "family", "feature_type", "EDTA_classification", *SAMPLES, "total")]
 for ax, (title, fams) in zip(axes, groups):
@@ -97,7 +98,7 @@ for ax, (title, fams) in zip(axes, groups):
     ax.spines[["left", "bottom"]].set_linewidth(0.5)
     ax.grid(axis="x", color="#ebebeb", lw=0.4, zorder=0); ax.set_axisbelow(True)
     tot = int(left.sum())
-    ax.text(-LEFT / (W - LEFT - 0.12), 1.0, (title if title.startswith("LTR") else f"{title} (n = {tot})"), transform=ax.transAxes, ha="left",
+    ax.text(-LEFT / AXW, 1.0, (title if title.startswith("LTR") else f"{title} (n = {tot})"), transform=ax.transAxes, ha="left",
             va="bottom", fontsize=5.4, fontweight="bold", color="#333333")
     for f in fams:
         rows.append((title, f, ftype[f], ";".join(k for k, _ in klass[f].most_common()),
@@ -113,9 +114,9 @@ for i, ytop_ in headers:
     fig.text(0.0, (ytop_ + 0.005) / H, letter, fontsize=8, fontweight="bold", va="top", ha="left")
     fig.text(0.14 / W, (ytop_ - 0.012) / H, f"{name} (n = {n})", fontsize=6.2, fontweight="bold", va="top", ha="left")
 fig.legend([Patch(color=LINE_COL[s]) for s in SAMPLES],
-           [f"{s} ({sum(counts[f][s] for f in counts)})" for s in SAMPLES],
-           loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=5, frameon=False, fontsize=4.6,
-           handlelength=0.7, handleheight=0.7, handletextpad=0.2, columnspacing=0.45, borderaxespad=0, labelspacing=0.2)
+           SAMPLES, title="MA line", title_fontsize=5.4, alignment="left",
+           loc="upper left", bbox_to_anchor=((LEFT + AXW + 0.1) / W, (H - TOP - HDR) / H), ncol=1, frameon=False,
+           fontsize=5.2, handlelength=0.9, handleheight=0.8, handletextpad=0.3, borderaxespad=0, labelspacing=0.3)
 for ext in ("png", "pdf", "svg"):
     fig.savefig(f"{OUT}.{ext}", dpi=600 if ext == "png" else None, bbox_inches="tight", pad_inches=0.02)
 with open(f"{OUT}.tsv", "w") as fh:
