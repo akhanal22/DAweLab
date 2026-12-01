@@ -62,10 +62,17 @@ assert sum(len(f) for _, f in groups) == len(counts), "family without a panel"
 
 nrow = [len(f) for _, f in groups]
 ROW, GAP, TOP, BOT, W, LEFT = 0.092, 0.13, 0.17, 0.02, 2.6, 0.58     # inches
-H = TOP + BOT + ROW * sum(nrow) + GAP * (len(groups) - 1)
+HDR, BGAP = 0.24, 0.0                  # panel-letter header height; extra gap before panel B
+PANEL_START = {0: ("A", "DNA transposons"), 3: ("B", "RNA transposons")}
+H = TOP + BOT + ROW * sum(nrow) + GAP * (len(groups) - 1) + HDR * len(PANEL_START) + BGAP
 fig = plt.figure(figsize=(W, H))
-axes, ytop = [], H - TOP
-for n in nrow:
+axes, headers, ytop = [], [], H - TOP
+for i, n in enumerate(nrow):
+    if i in PANEL_START:
+        if i:
+            ytop -= BGAP
+        headers.append((i, ytop))
+        ytop -= HDR
     axes.append(fig.add_axes([LEFT / W, (ytop - ROW * n) / H, (W - LEFT - 0.12) / W, ROW * n / H]))
     ytop -= ROW * n + GAP
 rows = [("panel", "family", "feature_type", "EDTA_classification", *SAMPLES, "total")]
@@ -87,12 +94,19 @@ for ax, (title, fams) in zip(axes, groups):
     ax.spines[["top", "right", "bottom"]].set_visible(False)
     ax.spines["left"].set_linewidth(0.5)
     tot = int(left.sum())
-    ax.text(-LEFT / (W - LEFT - 0.12), 1.0, f"{title} (n = {tot})", transform=ax.transAxes, ha="left",
-            va="bottom", fontsize=5.6, fontweight="bold")
+    ax.text(-LEFT / (W - LEFT - 0.12), 1.0, (title if title.startswith("LTR") else f"{title} (n = {tot})"), transform=ax.transAxes, ha="left",
+            va="bottom", fontsize=5.4, fontweight="bold", color="#333333")
     for f in fams:
         rows.append((title, f, ftype[f], ";".join(k for k, _ in klass[f].most_common()),
                      *[counts[f][s] for s in SAMPLES], sum(counts[f].values())))
 ntot = sum(sum(c.values()) for c in counts.values())
+for i, ytop_ in headers:
+    letter, name = PANEL_START[i]
+    last = max(k for k in PANEL_START if k <= i)
+    nxt = min([k for k in PANEL_START if k > i] + [len(groups)])
+    n = sum(sum(counts[f].values()) for _, fams in groups[i:nxt] for f in fams)
+    fig.text(0.0, (ytop_ + 0.005) / H, letter, fontsize=8, fontweight="bold", va="top", ha="left")
+    fig.text(0.14 / W, (ytop_ - 0.012) / H, f"{name} (n = {n})", fontsize=6.2, fontweight="bold", va="top", ha="left")
 fig.legend([Patch(color=LINE_COL[s]) for s in SAMPLES],
            [f"{s} ({sum(counts[f][s] for f in counts)})" for s in SAMPLES],
            loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=5, frameon=False, fontsize=4.6,

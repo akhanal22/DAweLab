@@ -1,7 +1,7 @@
 # Active TE insertions by named TE family, per MA line
 
 `plot_active_te_by_named_family_per_line.py` makes `active_te_insertions_by_named_family_per_line.{png,pdf,svg,tsv}`
-(about 2.5 x 2.2 in). There is one thin horizontal bar per TE family, stacked by MA line (Okabe-Ito colours),
+(about 2.5 x 2.6 in), panel A DNA transposons and panel B RNA transposons. There is one thin horizontal bar per TE family, stacked by MA line (Okabe-Ito colours),
 with the total at the end of the bar. Families are listed under their superfamily heading: Mutator (DTM),
 PIF/Harbinger (DTH), hAT (DTA) and LTR retrotransposons (RLC Copia, RLG Gypsy). There is no x axis; within each
 superfamily the longest bar spans the full width, because DTM_Zm00796 (n = 154) would flatten the other families.
@@ -31,7 +31,7 @@ python plot_active_te_by_named_family_per_line.py
 Needs Python 3 with matplotlib and numpy.
 
 ## Figure legend (draft)
-Private active TE insertions in the five MA lines by TE family (n = 255). Each bar is one family, stacked
+Private active TE insertions in the five MA lines by TE family (n = 255). (A) DNA transposons (n = 242). (B) RNA (LTR) transposons (n = 13). Each bar is one family, stacked
 by MA line; the number at the end of a bar is the total, and the number after each line in the key is
 its total over all families. Families are named with the Wicker code of their superfamily (DTM, Mutator;
 DTH, PIF/Harbinger; DTA, hAT; RLC, Copia; RLG, Gypsy). Names are maizeTE02052020 families or, for
