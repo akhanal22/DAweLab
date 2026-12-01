@@ -1,6 +1,6 @@
 # Enrichment of private mutations in gene features (J702, AGP gaps excluded)
 
-Makes `j702_AGP_enrichment_single_chart_clear_numbers.{png,pdf,svg}` (about 6.0 x 2.5 in). The figure shows
+Makes `j702_AGP_enrichment_single_chart_clear_numbers.{png,pdf,svg}` (about 3.9 x 2.2 in). The figure shows
 fold enrichment (observed / expected) of private SNVs, indels (1-50 bp), validated SVs (>50 bp) and active TE
 insertions in CDS, UTR, intron and intergenic sequence of J702 chromosomes 1-10.
 - Bars: pooled observed / expected.

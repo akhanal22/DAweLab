@@ -28,18 +28,18 @@ labels = ['SNVs\n(n = 17,115)', 'Indels 1–50 bp\n(n = 4,854)',
 plt.rcParams.update({
     'font.family': 'sans-serif',
     'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'],
-    'font.size': 8, 'axes.linewidth': 0.7,
-    'xtick.major.width': 0.7, 'ytick.major.width': 0.7,
-    'xtick.major.size': 3, 'ytick.major.size': 3,
+    'font.size': 7, 'axes.linewidth': 0.6,
+    'xtick.major.width': 0.6, 'ytick.major.width': 0.6,
+    'xtick.major.size': 2, 'ytick.major.size': 2,
     'pdf.fonttype': 42, 'svg.fonttype': 'none',
 })
 
 YTOP = 32
-fig, ax = plt.subplots(figsize=(6.0, 2.5))
+fig, ax = plt.subplots(figsize=(3.9, 2.2))
 
-width = 0.2           # bar width
-step = 0.2            # bar-to-bar spacing inside a group (= width: bars touch, no gap)
-group_gap = 0.2       # white space between groups (one bar width)
+width = 0.17          # bar width
+step = 0.17           # bar-to-bar spacing inside a group (= width: bars touch, no gap)
+group_gap = 0.14      # white space between groups (one bar width)
 centers = np.arange(len(classes)) * (len(features) * step + group_gap)
 for i, cat in enumerate(classes):
     for j, feat in enumerate(features):
@@ -54,37 +54,37 @@ for i, cat in enumerate(classes):
         lo, hi = max(mean - ci, 0), mean + ci
 
         ax.bar(x, y, width=width, color=color[feat], edgecolor='none', zorder=2)
-        ax.plot([x, x], [lo, hi], color='#202020', lw=0.8, zorder=4)
+        ax.plot([x, x], [lo, hi], color='#202020', lw=0.6, zorder=4)
         for yy in (lo, hi):
-            ax.plot([x - 0.035, x + 0.035], [yy, yy], color='#202020', lw=0.8, zorder=4)
-        ax.scatter(x + np.linspace(-0.05, 0.05, 5), dots, s=7, color='#1a1a1a',
+            ax.plot([x - 0.03, x + 0.03], [yy, yy], color='#202020', lw=0.6, zorder=4)
+        ax.scatter(x + np.linspace(-0.045, 0.045, 5), dots, s=3.5, color='#1a1a1a',
                    edgecolors='white', linewidths=0.2, zorder=5)
 
         # significance star just above the highest element (bar, dots, CI cap); no value label
         top = max(y, dots.max(), hi)
         if q < 0.05:
-            ax.text(x, top + 0.2, '*', ha='center', va='bottom', fontsize=10, color='#151515', zorder=10)
+            ax.text(x, top + 0.2, '*', ha='center', va='bottom', fontsize=8, color='#151515', zorder=10)
 
 ax.set_ylim(0, YTOP)
 ax.set_yticks([0, 5, 10, 15, 20, 25, 30])
-ax.tick_params(axis='y', labelsize=8.5)
-ax.axhline(1, color='#555', linestyle=(0, (3, 2)), linewidth=0.7, zorder=1)
+ax.tick_params(axis='y', labelsize=6.5, pad=1.5)
+ax.axhline(1, color='#555', linestyle=(0, (3, 2)), linewidth=0.6, zorder=1)
 ax.spines[['top', 'right']].set_visible(False)
 ax.set_axisbelow(True)
 ax.grid(axis='y', linewidth=0.5, alpha=0.25)
 
-ax.set_xticks(centers, labels, fontsize=9)
-ax.tick_params(axis='x', length=0)
+ax.set_xticks(centers, labels, fontsize=6.5)
+ax.tick_params(axis='x', length=0, pad=2)
 ax.set_xlim(centers[0] - 2 * step - group_gap / 2, centers[-1] + 2 * step + group_gap / 2)
-ax.set_ylabel('Fold enrichment\n(observed / expected)', fontsize=9, labelpad=2)
+ax.set_ylabel('Fold enrichment\n(observed / expected)', fontsize=7, labelpad=1.5)
 
 handles = [Patch(facecolor=color[f], edgecolor='none') for f in features] + [
-    Line2D([], [], marker='o', ls='none', ms=3, mfc='#1a1a1a', mec='white', mew=0.2),
-    Line2D([], [], color='#202020', lw=0.8, marker='_', ms=5),
+    Line2D([], [], marker='o', ls='none', ms=2.2, mfc='#1a1a1a', mec='white', mew=0.2),
+    Line2D([], [], color='#202020', lw=0.6, marker='_', ms=4),
 ]
 names = features + ['MA line', '95% CI']
-ax.legend(handles, names, loc='lower left', ncol=6, frameon=False, fontsize=8,
-          handlelength=1.1, handletextpad=0.4, columnspacing=1.2,
+ax.legend(handles, names, loc='lower left', ncol=6, frameon=False, fontsize=6,
+          handlelength=0.9, handletextpad=0.3, columnspacing=0.7,
           bbox_to_anchor=(0.0, 1.0), borderaxespad=0.2)
 
 fig.tight_layout(pad=0.3)
