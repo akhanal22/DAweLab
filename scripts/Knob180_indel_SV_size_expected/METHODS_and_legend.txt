@@ -1,0 +1,73 @@
+Manuscript text for figure knob180_indel_SV_sizes_with_expected.{png,pdf,svg}
+Scripts: plot_knob_size_expected.py   (Monte Carlo; defaults --shuffles 10000 --seed 20261130)
+             -> knob180_indel_SV_sizes_expected.tsv (coarse size bins) and .fine.tsv (bins used in the figure)
+         plot_knob_cen_size_exact.py --layout knob --expected knob180_indel_SV_sizes_expected.fine.tsv
+             -> the figure; also writes knob180_indel_SV_sizes_with_expected.variants.tsv (the 53 knob180 calls)
+         both import CHROMS / read_vcf / validated_sv_keys from plot_j702_variant_ideogram.py
+Inputs : private_biallelic_indels.all_sizes.exactly_one_line.chr1-10.vcf.gz (DeepVariant private indels)
+         syri.after_tri_1_50.vcf.gz (SyRI SVs)
+         insertion_validation_with_cigar_with500kbfilteredvcfagainstj702.tsv,
+         deletion_validation_withcigar_for500kbfilteredvcfagainstj702.tsv (SV validation)
+         J702_flip.fa.mod.EDTA.TEanno.gff3 (EDTA annotation of J702; knob180 = 'Name=knob180')
+         <run-dir>/genome.txt and <run-dir>/<line>/excluded_gaps_badbins.bed (AGP gaps + SyRI 500 kb bad bins
+         per MA line; run-dir = permutation/perline_badbin_knob_allchr_genomewide_pieces1Mb_genic)
+=====================================================================================================
+
+METHODS
+Size distribution of indels and SVs in knob180 repeats, observed vs random
+
+We asked whether small indels and larger SVs occur in knob180 repeat arrays more or less often than
+expected from the amount of knob180 sequence, and at which sizes. Two call sets were used for the
+five MA lines: DeepVariant private indels of 1-50 bp (n = 4,854 calls, counted once per MA line
+carrying them) and validated SyRI SVs larger than 50 bp (n = 523). An SV was validated when its
+read-depth ratio was >= 0.70 and all junction and spanning-read checks passed. Calls with N in the
+REF or ALT allele were removed. knob180 regions were the EDTA annotations named knob180 in the J702
+assembly (chromosomes 1-10). Overlapping annotations were merged, giving 43,452 intervals covering
+57.6 Mb (2.63% of chromosomes 1-10). A call was counted as knob180 if its span overlapped a knob180
+interval. For an insertion the span is the insertion site; for a deletion it is the deleted bases.
+This gave 21 indels and 32 SVs in knob180.
+
+Expected counts came from 10,000 Monte Carlo placements. In each placement, every indel and SV of
+every MA line (all 5,377 calls, not just the knob180 ones) was moved to a uniformly random position
+on J702 chromosomes 1-10. Each call kept its MA line, type (insertion or deletion) and size. Random
+positions excluded that MA line's AGP gaps and SyRI 500 kb bad bins, and a moved deletion had to
+fit inside one allowed interval. Each random call was then scored with the same knob180 overlap
+rule. Observed and random knob180 calls were counted in size bins: one bin per base pair from 1 to
+50 bp, and doubling bins above 50 bp (51-100, 101-200, 201-400, 401-800, 801-1,600, 1,601-3,200 and
+3,201-6,400 bp). The expected count in each bin was the mean over the 10,000 placements. The 95%
+interval was the 2.5th-97.5th percentile. One-sided empirical p values were
+p_enrich = (1 + #{null >= obs}) / (N + 1) and p_deplete = (1 + #{null <= obs}) / (N + 1), with
+N = 10,000. The two-sided p value was min(1, 2 x min(p_enrich, p_deplete)). The same test was
+applied to all indels and to all SVs together. In the figure, bins that contain observed calls and
+have two-sided p < 0.05 are marked with an asterisk (the same rule as the gene-distance figure).
+Per-bin p values were not corrected for multiple testing. Analyses used Python 3 (NumPy, Matplotlib).
+
+
+RESULTS
+Indels were strongly depleted in knob180. We saw 21 knob180 indels where 127.5 were expected
+(95% interval 106-149; 0.16-fold, p < 0.001). The 1 bp class had 20 observed vs 79.5 expected, and
+there were no 2 bp indels (34.1 expected) or 3-10 bp indels (9.5 expected); p < 0.001 for 1 bp and
+2 bp. Indels of 11-50 bp were rare both in the data (1) and in the random placements (4.4); the single
+observed 33 bp indel was nominally above expectation (0.02 expected, p = 0.049).
+In contrast, validated SVs were enriched in knob180 (32 observed vs 14.0 expected, 95% interval
+7-22; 2.3-fold, p < 0.001). All of the excess came from SVs of 401 bp to 6.4 kb: 27 observed vs 2.2
+expected (401-800 bp 5 vs 0.34; 801-1,600 bp 5 vs 0.43; 1,601-3,200 bp 14 vs 0.88, each p < 0.001;
+3,201-6,400 bp 3 vs 0.56, p = 0.04). SVs of 51-400 bp were not enriched (5 observed vs 10.7 expected),
+and no SV larger than 6.4 kb fell in knob180 (1.1 expected, p = 0.68). Most knob180 SVs therefore
+add or remove a few hundred base pairs to a few kilobases, i.e. about 1-22 knob180 repeat units
+(see the knob180 SV breakpoint analysis).
+
+
+FIGURE LEGEND
+Size distribution of private indels (blue, 1-50 bp) and validated SVs (orange, >50 bp) that
+overlap knob180 repeats in the five MA lines. Each bar is the number of calls of that exact size
+(log scale). The x axis is linear up to 50 bp (black vertical line) and logarithmic above. The
+dashed line is the expected number from 10,000 random placements of all calls (same MA line, type
+and size) on chromosomes 1-10, outside assembly gaps and SyRI bad bins. Up to 50 bp the expected
+value is per base pair of size, so it can be compared bar by bar. Above 50 bp it is the expected
+number per doubling size bin (51-100, 101-200 ... 3,201-6,400 bp), because the expectation per
+single size is below 0.01. Compare it with the total of the bars inside each bin. Expected values
+below 0.05 are drawn at the bottom of the axis. Asterisks mark bins with observed calls whose
+two-sided empirical p < 0.05 vs random placement (per bin, uncorrected); above 50 bp the asterisk
+sits over the centre of the doubling bin it refers to. Depleted bins with no observed calls
+(e.g. 2 bp indels, 0 observed vs 34.1 expected, p < 0.001) are not marked.

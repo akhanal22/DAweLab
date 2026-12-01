@@ -89,6 +89,125 @@ def to_bin(d, bin_bp, nb):
     return b
 
 
+# TE family groups for bar colours (Okabe-Ito), stacking order bottom -> top
+FAMILY_GROUPS = [
+    ('DTM_Zm00796 (Mutator MITE)', '#0072B2'),
+    ('DTH_ZM00358 (PIF/Harbinger)', '#E69F00'),
+    ('Other PIF/Harbinger', '#F0E442'),
+    ('hAT (DTA)', '#009E73'),
+    ('Copia LTR (RNA)', '#882E72'),
+    ('Gypsy LTR (RNA)', '#3A3A3A'),
+]
+TE_SAMPLES = ['B73D1', 'B73D2', 'B73D4', 'B73D7c1', 'B73D10']
+
+
+def family_group(ftype, name):
+    if name == 'DTM_Zm00796':
+        return FAMILY_GROUPS[0][0]
+    if name == 'DTH_ZM00358':
+        return FAMILY_GROUPS[1][0]
+    if ftype.startswith('PIF_Harbinger'):
+        return FAMILY_GROUPS[2][0]
+    if ftype.startswith('hAT'):
+        return FAMILY_GROUPS[3][0]
+    if ftype.startswith('Copia'):
+        return FAMILY_GROUPS[4][0]
+    if ftype.startswith('Gypsy'):
+        return FAMILY_GROUPS[5][0]
+    if ftype.startswith('Mutator'):
+        return 'Other Mutator'
+    return 'Other'
+
+
+def load_families(te_dir):
+    """(MA_line, insertion_id) -> (feature_type, family) from <line>_TE_results/combined_matches.csv
+    (qualifying matches only, first row per insertion; same source as plot_active_te_superfamily.py)."""
+    import csv
+    fam = {}
+    for s in TE_SAMPLES:
+        for r in csv.DictReader(open(Path(te_dir) / f'{s}_TE_results' / 'combined_matches.csv')):
+            if r['qualifies'] != 'True':
+                continue
+            fam.setdefault((s.replace('B73D7c1', 'B73D7c'), r['insertion_id']),
+                           (r['feature_type'], r['annotation_name'].replace('_consensus', '')))
+    return fam
+
+
+def add_family(obs, te_dir):
+    fam = load_families(te_dir)
+    miss = [k for k in zip(obs.MA_line, obs.TE_insertion_ID) if k not in fam]
+    if miss:
+        print(f'WARNING: {len(miss)} insertions without a TE family, e.g. {miss[:3]}')
+    ft = [fam.get(k, ('', '')) for k in zip(obs.MA_line, obs.TE_insertion_ID)]
+    obs['TE_superfamily'] = [f for f, _ in ft]
+    obs['TE_family'] = [n for _, n in ft]
+    obs['TE_family_group'] = [family_group(f, n) for f, n in ft]
+
+
+def plot(a, root, obs, tab, nb, nbins):
+    obs_counts = tab.observed.to_numpy(); mean = tab.null_mean.to_numpy()
+    n = len(obs)
+    plt.rcParams.update({'font.family': 'sans-serif',
+                         'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'],
+                         'font.size': 8, 'axes.linewidth': 0.7, 'pdf.fonttype': 42,
+                         'svg.fonttype': 'none'})
+    x = np.arange(nbins) - nb
+    fig, ax = plt.subplots(figsize=(7.0, 3.0))
+    if a.color_by == 'family':
+        groups = [g for g, _ in FAMILY_GROUPS] + sorted(set(obs.TE_family_group) - {g for g, _ in FAMILY_GROUPS})
+        colmap = dict(FAMILY_GROUPS); colmap.setdefault('Other Mutator', '#56B4E9'); colmap.setdefault('Other', '#999999')
+        shown = obs[obs.bin >= 0]
+        bottom = np.zeros(nbins)
+        handles, labels = [], []
+        for g in groups:
+            sel = shown[shown.TE_family_group == g]
+            cnt = np.bincount(sel.bin, minlength=nbins)
+            if cnt.sum() == 0 and g not in set(obs.TE_family_group):
+                continue
+            ax.bar(x, cnt, bottom=bottom, width=0.85, color=colmap.get(g, '#999999'),
+                   edgecolor='white', linewidth=0.25, zorder=2)
+            bottom += cnt
+            handles.append(Patch(color=colmap.get(g, '#999999')))
+            labels.append(f'{g} (n = {(obs.TE_family_group == g).sum()})')
+        assert (bottom == obs_counts).all(), 'family stack does not match observed counts'
+    else:
+        cols = np.where(x == 0, '#0d9878', np.where(x < 0, '#5b7fa6', '#c07a3a'))
+        ax.bar(x, obs_counts, width=0.85, color=cols, edgecolor='none', zorder=2)
+        handles = [Patch(color='#5b7fa6'), Patch(color='#0d9878'), Patch(color='#c07a3a')]
+        labels = ['Upstream (5′)', 'Gene body', 'Downstream (3′)']
+    ax.step(np.r_[x - .5, x[-1] + .5], np.r_[mean, mean[-1]], where='post', color='#202020',
+            lw=0.8, ls=(0, (3, 2)), zorder=3)
+    for xi, o, q in zip(x, obs_counts, tab.p_two_sided):
+        if o and q < 0.05:
+            ax.text(xi, o + 0.3, '*', ha='center', va='bottom', fontsize=8)
+    nout = int((obs.bin < 0).sum())
+    ax.set_title(f'Observed active TE insertions (n = {n}; {nout} lie '
+                 f'>{a.window_kb} kb from any gene, not shown)', loc='left', fontsize=9)
+    handles.append(Line2D([], [], color='#202020', lw=0.8, ls=(0, (3, 2))))
+    labels.append(f'Random expectation (mean of {a.permutations:,})')
+    ax.legend(handles, labels, frameon=False, fontsize=7 if a.color_by == 'family' else 7.5,
+              loc='upper right', handlelength=1.4, labelspacing=0.3)
+
+    ticks = [-nb, -nb // 2, 0, nb // 2, nb]
+    ax.set_xticks(ticks, [f'−{a.window_kb} kb', f'−{a.window_kb // 2} kb', 'Gene',
+                          f'+{a.window_kb // 2} kb', f'+{a.window_kb} kb'])
+    ax.set_xlabel(f'Position relative to nearest gene ({a.bin_kb} kb bins; '
+                  'upstream = 5′ of TSS, strand-aware)', fontsize=8.5)
+    ax.set_ylim(0, max(obs_counts.max(), mean.max()) * 1.15)
+    ax.set_ylabel('Insertions per bin', fontsize=8.5)
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.set_axisbelow(True); ax.grid(axis='y', lw=0.5, alpha=0.25)
+    ax.set_xlim(-nb - 0.8, nb + 0.8)
+    fig.text(0.01, 0.005, '* empirical two-sided p < 0.05 vs random placement (per bin, uncorrected)',
+             fontsize=6.5, color='#444')
+    fig.tight_layout(pad=0.4, rect=[0, 0.02, 1, 1])
+    out = a.out_prefix + ('' if a.color_by == 'position' else '_by_family')
+    for ext in ['png', 'pdf', 'svg']:
+        fig.savefig(root / f'{out}.{ext}', dpi=600 if ext == 'png' else None,
+                    bbox_inches='tight', pad_inches=0.03)
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--input-dir', default=str(HERE))
@@ -98,9 +217,24 @@ def main():
     ap.add_argument('--permutations', type=int, default=10000)
     ap.add_argument('--seed', type=int, default=20261119)
     ap.add_argument('--out-prefix', default='j702_active_TE_gene_distance')
+    ap.add_argument('--te-results-dir', default=str(HERE.parent),
+                    help='directory holding <line>_TE_results/combined_matches.csv (TE family)')
+    ap.add_argument('--color-by', choices=['family', 'position'], default='family',
+                    help='family: stacked bars by TE family group; position: original up/gene/down colours')
+    ap.add_argument('--plot-only', action='store_true',
+                    help='redraw from <out-prefix>.bins.tsv / .insertions.tsv without re-permuting')
     a = ap.parse_args()
     root = Path(a.input_dir); rng = np.random.default_rng(a.seed)
     bin_bp = a.bin_kb * 1000; nb = a.window_kb // a.bin_kb; nbins = 2 * nb + 1
+
+    if a.plot_only:
+        tab = pd.read_csv(root / f'{a.out_prefix}.bins.tsv', sep='\t')
+        obs = pd.read_csv(root / f'{a.out_prefix}.insertions.tsv', sep='\t')
+        add_family(obs, a.te_results_dir)          # always refresh family columns / group names
+        obs.to_csv(root / f'{a.out_prefix}.insertions.tsv', sep='\t', index=False)
+        assert len(tab) == nbins, 'bins.tsv does not match --window-kb/--bin-kb'
+        plot(a, root, obs, tab, nb, nbins)
+        return
 
     genes = load_genes(a.gene_gff)
     events = perm.load_events(root)['Active TEs']
@@ -120,6 +254,7 @@ def main():
     obs['bin'] = to_bin(obs.signed_distance_bp.to_numpy(), bin_bp, nb)
     obs['class'] = np.select([obs.signed_distance_bp == 0, obs.bin < 0, obs.signed_distance_bp < 0],
                              ['genic', f'>{a.window_kb}kb', 'upstream'], 'downstream')
+    add_family(obs, a.te_results_dir)
     obs_counts = np.bincount(obs.bin[obs.bin >= 0], minlength=nbins)
     n = len(obs)
 
@@ -175,45 +310,7 @@ def main():
                                fold=(obs.bin < 0).sum() / null_out.mean(), p_two_sided=np.nan)
     summ.to_csv(root / f'{a.out_prefix}.summary.tsv', sep='\t', index=False)
 
-    # ---- plot ----
-    plt.rcParams.update({'font.family': 'sans-serif',
-                         'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'],
-                         'font.size': 8, 'axes.linewidth': 0.7, 'pdf.fonttype': 42,
-                         'svg.fonttype': 'none'})
-    x = np.arange(nbins) - nb
-    cols = np.where(x == 0, '#0d9878', np.where(x < 0, '#5b7fa6', '#c07a3a'))
-    fig, ax = plt.subplots(figsize=(7.0, 3.0))
-    ax.bar(x, obs_counts, width=0.85, color=cols, edgecolor='none', zorder=2)
-    ax.step(np.r_[x - .5, x[-1] + .5], np.r_[mean, mean[-1]], where='post', color='#202020',
-            lw=0.8, ls=(0, (3, 2)), zorder=3)
-    for xi, o, q in zip(x, obs_counts, tab.p_two_sided):
-        if o and q < 0.05:
-            ax.text(xi, o + 0.3, '*', ha='center', va='bottom', fontsize=8)
-    ax.set_title(f'Observed active TE insertions (n = {n}; {int((obs.bin < 0).sum())} lie '
-                 f'>{a.window_kb} kb from any gene, not shown)', loc='left', fontsize=9)
-    ax.legend([Patch(color='#5b7fa6'), Patch(color='#0d9878'), Patch(color='#c07a3a'),
-               Line2D([], [], color='#202020', lw=0.8, ls=(0, (3, 2)))],
-              ['Upstream (5′)', 'Gene body', 'Downstream (3′)',
-               f'Random expectation (mean of {a.permutations:,})'],
-              frameon=False, fontsize=7.5, loc='upper right')
-
-    ticks = [-nb, -nb // 2, 0, nb // 2, nb]
-    ax.set_xticks(ticks, [f'−{a.window_kb} kb', f'−{a.window_kb // 2} kb', 'Gene',
-                          f'+{a.window_kb // 2} kb', f'+{a.window_kb} kb'])
-    ax.set_xlabel(f'Position relative to nearest gene ({a.bin_kb} kb bins; '
-                  'upstream = 5′ of TSS, strand-aware)', fontsize=8.5)
-    ax.set_ylim(0, max(obs_counts.max(), mean.max()) * 1.15)
-    ax.set_ylabel('Insertions per bin', fontsize=8.5)
-    ax.spines[['top', 'right']].set_visible(False)
-    ax.set_axisbelow(True); ax.grid(axis='y', lw=0.5, alpha=0.25)
-    ax.set_xlim(-nb - 0.8, nb + 0.8)
-    fig.text(0.01, 0.005, '* empirical two-sided p < 0.05 vs random placement (per bin, uncorrected)',
-             fontsize=6.5, color='#444')
-    fig.tight_layout(pad=0.4, rect=[0, 0.02, 1, 1])
-    for ext in ['png', 'pdf', 'svg']:
-        fig.savefig(root / f'{a.out_prefix}.{ext}', dpi=600 if ext == 'png' else None,
-                    bbox_inches='tight', pad_inches=0.03)
-    plt.close(fig)
+    plot(a, root, obs, tab, nb, nbins)
     pd.set_option('display.width', 200)
     print(summ.to_string(index=False))
     print(tab[tab.observed > 0].to_string(index=False))

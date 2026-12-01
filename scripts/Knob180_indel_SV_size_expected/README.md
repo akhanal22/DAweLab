@@ -1,0 +1,43 @@
+# knob180 indel and SV sizes: observed vs random expectation
+
+Makes `knob180_indel_SV_sizes_with_expected.{png,pdf,svg}`. It shows private DeepVariant indels (1-50 bp) and
+validated SyRI SVs (>50 bp) that overlap knob180 repeats, one bar per exact size (x linear to 50 bp and log above;
+y log). The dashed line is the mean of 10,000 random placements of all calls (same MA line, type and size), outside
+AGP gaps and SyRI 500 kb bad bins. Asterisks mark bins with observed calls and two-sided empirical p < 0.05.
+Full methods, results and the figure legend are in `METHODS_and_legend.txt`.
+
+## Scripts
+- `plot_knob_size_expected.py`: Monte Carlo expectation. Writes `knob180_indel_SV_sizes_expected.tsv` (coarse
+  size bins) and `.fine.tsv` (1 bp bins to 50 bp, doubling bins above; used by the figure). It also draws a
+  coarse-bin summary figure (`knob180_indel_SV_sizes_expected.{png,pdf,svg}`).
+- `plot_knob_cen_size_exact.py`: exact-size figure. Add `--expected <fine.tsv>` for the dashed line and asterisks.
+  Without `--expected` it makes the original figure (`--layout knob`) or the knob180 + centromere figure.
+- `plot_j702_variant_ideogram.py`: imported by both (chromosome names, VCF reader, SV validation rule). Keep it in
+  the same folder.
+
+## Run
+```bash
+python plot_knob_size_expected.py --shuffles 10000 --seed 20261130 \
+    --run-dir permutation/perline_badbin_knob_allchr_genomewide_pieces1Mb_genic \
+    --out knob/knob180_indel_SV_sizes_expected                       # ~20 s
+python plot_knob_cen_size_exact.py --layout knob \
+    --expected knob/knob180_indel_SV_sizes_expected.fine.tsv \
+    --out knob/knob180_indel_SV_sizes_with_expected
+```
+Needs Python 3 (numpy, matplotlib).
+
+## Inputs
+- `private_biallelic_indels.all_sizes.exactly_one_line.chr1-10.vcf.gz` (DeepVariant private indels)
+- `syri.after_tri_1_50.vcf.gz` (SyRI SVs)
+- `insertion_validation_with_cigar_with500kbfilteredvcfagainstj702.tsv`,
+  `deletion_validation_withcigar_for500kbfilteredvcfagainstj702.tsv` (SV validation; depth ratio >= 0.70 + all PASS)
+- `J702_flip.fa.mod.EDTA.TEanno.gff3` (knob180 = `Name=knob180`)
+- `<run-dir>/genome.txt` and `<run-dir>/<line>/excluded_gaps_badbins.bed` from the 09 run in
+  `../Region_enrichment_allchr_knob_genic`
+- `plot_knob_cen_size_exact.py` (no `--layout knob`) also reads `<run-dir>/centromere.bed`
+
+## Outputs
+- `.tsv` / `.fine.tsv`: observed, expected mean, 95% interval, two-sided p per size bin
+- `.variants.tsv`: the 53 knob180 calls (21 indels, 32 SVs) with line, position, type and size
+
+`figures/` has the figure and both tables.
