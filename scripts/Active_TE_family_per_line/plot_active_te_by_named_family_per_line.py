@@ -21,6 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
+from matplotlib.ticker import MaxNLocator
 
 SAMPLES = ["B73D1", "B73D2", "B73D4", "B73D7c1", "B73D10"]
 LINE_COL = {"B73D1": "#0072B2", "B73D2": "#E69F00", "B73D4": "#009E73",
@@ -61,8 +62,8 @@ for title, pref in PANELS:
 assert sum(len(f) for _, f in groups) == len(counts), "family without a panel"
 
 nrow = [len(f) for _, f in groups]
-ROW, GAP, TOP, BOT, W, LEFT = 0.092, 0.13, 0.17, 0.02, 2.6, 0.58     # inches
-HDR, BGAP = 0.24, 0.0                  # panel-letter header height; extra gap before panel B
+ROW, GAP, TOP, BOT, W, LEFT = 0.092, 0.25, 0.17, 0.12, 2.6, 0.58     # inches (GAP holds x tick labels)
+HDR, BGAP = 0.24, 0.12                 # panel-letter header height; extra gap before panel B (x label of A)
 PANEL_START = {0: ("A", "DNA transposons"), 3: ("B", "RNA transposons")}
 H = TOP + BOT + ROW * sum(nrow) + GAP * (len(groups) - 1) + HDR * len(PANEL_START) + BGAP
 fig = plt.figure(figsize=(W, H))
@@ -84,15 +85,17 @@ for ax, (title, fams) in zip(axes, groups):
         ax.barh(y, v, left=left, height=0.55, color=LINE_COL[s], ec="white", lw=0.25, zorder=2)
         left += v
     xmax = left.max()
-    for yi, t in zip(y, left):
-        ax.text(t + xmax * 0.012, yi, f"{int(t)}", va="center", ha="left", fontsize=5)
     ax.set_yticks(y, fams, fontsize=5.2)
     ax.set_ylim(len(fams) - 0.5, -0.5)
-    ax.set_xlim(0, xmax * 1.1)
+    loc = MaxNLocator(nbins=5, integer=True, steps=[1, 2, 5, 10])
+    tv = loc.tick_values(0, xmax)
+    ax.set_xlim(0, tv[tv >= xmax][0])          # axis ends on a tick
+    ax.xaxis.set_major_locator(loc)
     ax.tick_params(axis="y", length=0, pad=2)
-    ax.set_xticks([])
-    ax.spines[["top", "right", "bottom"]].set_visible(False)
-    ax.spines["left"].set_linewidth(0.5)
+    ax.tick_params(axis="x", labelsize=5, length=1.8, width=0.5, pad=1)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["left", "bottom"]].set_linewidth(0.5)
+    ax.grid(axis="x", color="#ebebeb", lw=0.4, zorder=0); ax.set_axisbelow(True)
     tot = int(left.sum())
     ax.text(-LEFT / (W - LEFT - 0.12), 1.0, (title if title.startswith("LTR") else f"{title} (n = {tot})"), transform=ax.transAxes, ha="left",
             va="bottom", fontsize=5.4, fontweight="bold", color="#333333")
@@ -100,6 +103,8 @@ for ax, (title, fams) in zip(axes, groups):
         rows.append((title, f, ftype[f], ";".join(k for k, _ in klass[f].most_common()),
                      *[counts[f][s] for s in SAMPLES], sum(counts[f].values())))
 ntot = sum(sum(c.values()) for c in counts.values())
+for k in [k - 1 for k in PANEL_START if k] + [len(axes) - 1]:      # last axis of each panel
+    axes[k].set_xlabel("Active TE insertions", fontsize=5.4, labelpad=1)
 for i, ytop_ in headers:
     letter, name = PANEL_START[i]
     last = max(k for k in PANEL_START if k <= i)
