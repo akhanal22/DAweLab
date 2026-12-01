@@ -19,9 +19,16 @@ python 04-active_te_gene_distance.py --input-dir . --gene-gff J702.liftoff.gff3 
 python 04-active_te_gene_distance.py --plot-only                      # by TE family
 python 04-active_te_gene_distance.py --plot-only --color-by position  # original colours
 ```
-TE family classes (Okabe-Ito colours; RNA transposons in dark magenta / near-black):
-DTM_Zm00796 (Mutator MITE), DTH_ZM00358 (PIF/Harbinger), other PIF/Harbinger, hAT (DTA),
-Copia LTR (RNA), Gypsy LTR (RNA). The random expectation is for all insertions together.
+Bars are stacked by named TE family (compact single-panel figure, about 4.1 x 1.9 in):
+DTM_Zm00796 (Mutator), DTH_ZM00358 (PIF/Harbinger), PIF/Harbinger other (7 families), DTA_ZM00039 and
+DTA_ZM00243 (hAT), hAT other (3 families), RLC_giepum and RLC_nowuv (Copia), RLG_prem1 (Gypsy).
+The random expectation is for all insertions together.
+
+LTR family names: EDTA gives intact LTRs only coordinate names, so the 13 LTR insertions were
+extracted from the MA assemblies (`samtools faidx`) and searched against maizeTE02052020 with
+`blastn -evalue 1e-20 -outfmt "6 qseqid sseqid pident length qlen slen bitscore"`; the family is the
+library entry with the highest summed bit score. Results are in `LTR_family/`
+(`j702_active_TE_LTR_families.tsv` is read by the script; keep it next to the script).
 Needs Python 3.10 (numpy, pandas, matplotlib).
 
 ## Inputs
@@ -37,4 +44,4 @@ Needs Python 3.10 (numpy, pandas, matplotlib).
 - `.bins.tsv`: observed vs null for each bin, fold, one- and two-sided p
 - `.summary.tsv`: gene body, ±0-5 kb, ±0-100 kb, >100 kb
 
-`figures/` has the current figure (by family) and the bins / summary tables.
+`figures/` has the current figure (by family) and the insertions / bins / summary tables.

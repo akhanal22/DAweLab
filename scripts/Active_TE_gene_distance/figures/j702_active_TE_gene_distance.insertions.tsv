@@ -1,0 +1,256 @@
+MA_line	chrom	pos0	TE_insertion_ID	signed_distance_bp	bin	class	TE_superfamily	TE_family	TE_family_group
+B73D1	chr6_RagTag	170369819	INS_069	1611	21	downstream	Gypsy_LTR_retrotransposon	RLG_prem1	RLG_prem1
+B73D1	chr3_RagTag	189646593	INS_011	-6433	18	upstream	hAT_TIR_transposon	DTA_ZM00039	DTA_ZM00039
+B73D1	chr6_RagTag	151100820	INS_017	555	21	downstream	hAT_TIR_transposon	DTA_ZM00039	DTA_ZM00039
+B73D1	chr6_RagTag	150976521	INS_055	0	20	genic	hAT_TIR_transposon	DTA_ZM00039	DTA_ZM00039
+B73D1	chr1_RagTag	117520815	INS_027	0	20	genic	hAT_TIR_transposon	DTA_ZM00073	DTA, other
+B73D1	chr8_RagTag	151907018	INS_077	0	20	genic	hAT_TIR_transposon	DTA_ZM00210	DTA, other
+B73D1	chr8_RagTag	64691647	INS_028	0	20	genic	hAT_TIR_transposon	DTA_ZM00243	DTA_ZM00243
+B73D1	chr8_RagTag	46987907	INS_041	70230	35	downstream	hAT_TIR_transposon	DTA_ZM00243	DTA_ZM00243
+B73D1	chr9_RagTag	107504360	INS_045	10560	23	downstream	hAT_TIR_transposon	DTA_ZM00243	DTA_ZM00243
+B73D1	chr2_RagTag	12577894	INS_073	0	20	genic	hAT_TIR_transposon	DTA_ZM00243	DTA_ZM00243
+B73D1	chr2_RagTag	13147614	INS_034	13300	23	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D1	chr7_RagTag	102819251	INS_065	4832	21	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D1	chr5_RagTag	206659472	INS_071	8991	22	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D1	chr2_RagTag	177219536	INS_079	-76	19	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D1	chr7_RagTag	112654591	INS_001	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr9_RagTag	15494473	INS_005	-7743	18	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr3_RagTag	130211499	INS_006	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr1_RagTag	9128975	INS_008	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr2_RagTag	241754293	INS_009	-2847	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr3_RagTag	3532908	INS_010	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr6_RagTag	6083856	INS_012	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr2_RagTag	210705591	INS_015	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr2_RagTag	123007645	INS_016	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr2_RagTag	221241872	INS_019	-457	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr2_RagTag	148677535	INS_020	-168	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr1_RagTag	7959024	INS_021	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr4_RagTag	164734193	INS_022	83412	37	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr4_RagTag	178952059	INS_023	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr4_RagTag	3700381	INS_025	-77	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr3_RagTag	217222387	INS_029	-49134	10	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr5_RagTag	218808283	INS_031	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr10_RagTag	144666320	INS_033	2485	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr7_RagTag	190719800	INS_036	-151	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr3_RagTag	160724603	INS_038	-41	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr6_RagTag	14793415	INS_039	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr4_RagTag	170115980	INS_040	-33484	13	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr7_RagTag	194726265	INS_043	-4219	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr1_RagTag	284596813	INS_044	-3879	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr1_RagTag	221141858	INS_046	-24	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr2_RagTag	215800627	INS_050	-4469	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr8_RagTag	152661476	INS_053	-43	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr8_RagTag	137362595	INS_054	1202	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr9_RagTag	10655223	INS_056	12692	23	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr2_RagTag	168729319	INS_057	264	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr6_RagTag	176978088	INS_060	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr7_RagTag	142290351	INS_066	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr7_RagTag	101709009	INS_067	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr1_RagTag	298751061	INS_068	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr5_RagTag	18292606	INS_070	-150	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr2_RagTag	3336588	INS_076	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr6_RagTag	168855156	INS_078	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D1	chr1_RagTag	208202057	INS_007	0	20	genic	PIF_Harbinger_TIR_transposon	TE_00013093	DTH, other
+B73D1	chr5_RagTag	67296870	INS_026	995	21	downstream	PIF_Harbinger_TIR_transposon	TE_00013093	DTH, other
+B73D1	chr5_RagTag	26170175	INS_037	-473	19	upstream	PIF_Harbinger_TIR_transposon	TE_00013093	DTH, other
+B73D1	chr8_RagTag	8813220	INS_049	20633	25	downstream	PIF_Harbinger_TIR_transposon	TE_00013093	DTH, other
+B73D1	chr10_RagTag	17118498	INS_061	-60	19	upstream	PIF_Harbinger_TIR_transposon	TE_00013093	DTH, other
+B73D1	chr1_RagTag	203689581	INS_075	-42013	11	upstream	PIF_Harbinger_TIR_transposon	TE_00013093	DTH, other
+B73D1	chr1_RagTag	288721335	INS_014	377	21	downstream	PIF_Harbinger_TIR_transposon	TE_00016291	DTH, other
+B73D1	chr3_RagTag	39244293	INS_051	0	20	genic	PIF_Harbinger_TIR_transposon	TE_00016291	DTH, other
+B73D2	chr10_RagTag	30659876	INS_067	-4749	19	upstream	Copia_LTR_retrotransposon	RLC_giepum	RLC_giepum
+B73D2	chr10_RagTag	69490227	INS_054	7538	22	downstream	Copia_LTR_retrotransposon	RLC_nowuv	RLC_nowuv
+B73D2	chr3_RagTag	127484908	INS_035	33809	27	downstream	Copia_LTR_retrotransposon	RLC_giepum	RLC_giepum
+B73D2	chr3_RagTag	142575459	INS_064	1856	21	downstream	Copia_LTR_retrotransposon	RLC_giepum	RLC_giepum
+B73D2	chr4_RagTag	33271622	INS_038	-1718	19	upstream	Copia_LTR_retrotransposon	RLC_giepum	RLC_giepum
+B73D2	chr5_RagTag	194985708	INS_053	-12245	17	upstream	Copia_LTR_retrotransposon	RLC_giepum	RLC_giepum
+B73D2	chr3_RagTag	150936031	INS_076	0	20	genic	hAT_TIR_transposon	DTA_ZM00039	DTA_ZM00039
+B73D2	chr8_RagTag	22896841	INS_051	-12953	17	upstream	hAT_TIR_transposon	DTA_ZM00243	DTA_ZM00243
+B73D2	chr3_RagTag	222389664	INS_073	-366	19	upstream	hAT_TIR_transposon	DTA_ZM00243	DTA_ZM00243
+B73D2	chr6_RagTag	167653672	INS_018	78134	36	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D2	chr2_RagTag	51019446	INS_033	1183	21	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D2	chr10_RagTag	106906517	INS_044	-22101	15	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D2	chr1_RagTag	121595944	INS_050	68446	34	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D2	chr2_RagTag	21218967	INS_029	-197	19	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D2	chr4_RagTag	18223807	INS_046	194	21	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D2	chr2_RagTag	230756218	INS_048	35128	28	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D2	chr5_RagTag	1621779	INS_015	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr2_RagTag	11255996	INS_080	-5294	18	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr6_RagTag	107043598	INS_045	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr1_RagTag	280566378	INS_016	64519	33	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr8_RagTag	21197491	INS_001	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr2_RagTag	232105586	INS_004	-57	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr2_RagTag	61902755	INS_005	-127	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr5_RagTag	9419628	INS_008	-8616	18	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr7_RagTag	8870753	INS_010	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr5_RagTag	21566948	INS_011	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr1_RagTag	15692352	INS_013	2334	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr6_RagTag	168757039	INS_014	71	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr8_RagTag	191354934	INS_017	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr3_RagTag	3609964	INS_019	-472	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr3_RagTag	201282648	INS_020	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr4_RagTag	185938855	INS_023	-3397	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr3_RagTag	226528435	INS_034	2948	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr9_RagTag	124219552	INS_036	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr9_RagTag	20155779	INS_039	-483	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr10_RagTag	147488565	INS_040	3105	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr2_RagTag	205178407	INS_041	-55	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr10_RagTag	142144575	INS_042	-2173	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr4_RagTag	232102873	INS_052	-161	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr7_RagTag	126627415	INS_056	-210	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr7_RagTag	205154881	INS_060	-33	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr7_RagTag	193472705	INS_062	1041	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr3_RagTag	139457938	INS_063	-898	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr3_RagTag	19026106	INS_068	-92	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr7_RagTag	14287581	INS_069	-56	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr9_RagTag	7564842	INS_071	110809	-1	>100kb	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr4_RagTag	177603235	INS_075	17879	24	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr7_RagTag	9703067	INS_078	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr3_RagTag	228579273	INS_079	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr5_RagTag	150888824	INS_081	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr5_RagTag	38783915	INS_084	-20	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr4_RagTag	40241907	INS_009	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr1_RagTag	235705023	INS_083	6706	22	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D2	chr8_RagTag	142868875	INS_028	-764	19	upstream	PIF_Harbinger_TIR_transposon	TE_00013054	DTH, other
+B73D2	chr7_RagTag	34357399	INS_030	-2993	19	upstream	PIF_Harbinger_TIR_transposon	TE_00013054	DTH, other
+B73D2	chr9_RagTag	69157956	INS_059	75872	36	downstream	PIF_Harbinger_TIR_transposon	TE_00013054	DTH, other
+B73D2	chr2_RagTag	21905426	INS_061	2906	21	downstream	PIF_Harbinger_TIR_transposon	TE_00013054	DTH, other
+B73D2	chr4_RagTag	166283100	INS_082	9686	22	downstream	PIF_Harbinger_TIR_transposon	TE_00013054	DTH, other
+B73D4	chr2_RagTag	223780137	INS_002	-318	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr2_RagTag	166866692	INS_003	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr3_RagTag	178849055	INS_005	-11885	17	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr3_RagTag	173365136	INS_006	0	20	genic	PIF_Harbinger_TIR_transposon	TE_00004831	DTH, other
+B73D4	chr6_RagTag	178423021	INS_007	6615	22	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr5_RagTag	24897322	INS_009	-2193	19	upstream	PIF_Harbinger_TIR_transposon	TE_00004831	DTH, other
+B73D4	chr1_RagTag	157539653	INS_011	-3988	19	upstream	hAT_TIR_transposon	DTA_ZM00073	DTA, other
+B73D4	chr8_RagTag	11874632	INS_012	-2343	19	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D4	chr2_RagTag	164973068	INS_013	17516	24	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D4	chr4_RagTag	57733107	INS_014	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr1_RagTag	296107289	INS_015	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr3_RagTag	139454884	INS_017	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr1_RagTag	292860254	INS_018	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr9_RagTag	36566128	INS_019	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr5_RagTag	173273601	INS_020	14273	23	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr10_RagTag	151175203	INS_022	0	20	genic	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D4	chr4_RagTag	247515847	INS_023	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr1_RagTag	187690608	INS_024	-63370	7	upstream	PIF_Harbinger_TIR_transposon	TE_00004831	DTH, other
+B73D4	chr9_RagTag	33313097	INS_026	144	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr4_RagTag	193845145	INS_027	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr1_RagTag	232021448	INS_028	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr2_RagTag	17908238	INS_029	1813	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr10_RagTag	131563384	INS_030	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr6_RagTag	183531167	INS_031	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr7_RagTag	79973086	INS_032	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr10_RagTag	1464573	INS_033	-138	19	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D4	chr6_RagTag	116862815	INS_035	3699	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr6_RagTag	142647815	INS_036	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr1_RagTag	202541362	INS_037	-127	19	upstream	hAT_TIR_transposon	DTA_ZM00073	DTA, other
+B73D4	chr4_RagTag	247516846	INS_039	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr4_RagTag	149119159	INS_041	-1853	19	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D4	chr2_RagTag	16131933	INS_042	-1485	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr4_RagTag	178952906	INS_043	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr5_RagTag	144156695	INS_044	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr1_RagTag	90144512	INS_045	-4416	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr7_RagTag	207822490	INS_046	-10509	17	upstream	Copia_LTR_retrotransposon	RLC_giepum	RLC_giepum
+B73D4	chr8_RagTag	61865154	INS_047	-30540	13	upstream	hAT_TIR_transposon	DTA_ZM00073	DTA, other
+B73D4	chr2_RagTag	230576930	INS_048	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr1_RagTag	258566191	INS_049	1894	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr1_RagTag	216224991	INS_050	0	20	genic	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D4	chr9_RagTag	16499660	INS_051	-107	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr5_RagTag	224748999	INS_053	3070	21	downstream	PIF_Harbinger_TIR_transposon	TE_00004831	DTH, other
+B73D4	chr2_RagTag	235933066	INS_054	38923	28	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr1_RagTag	54405883	INS_055	-36151	12	upstream	Copia_LTR_retrotransposon	RLC_giepum	RLC_giepum
+B73D4	chr10_RagTag	4210140	INS_056	-6925	18	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr8_RagTag	186630680	INS_057	5024	22	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D4	chr8_RagTag	152661254	INS_058	-265	19	upstream	PIF_Harbinger_TIR_transposon	TE_00004831	DTH, other
+B73D4	chr2_RagTag	62720536	INS_059	-10971	17	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00073	DTH, other
+B73D4	chr3_RagTag	206695045	INS_060	8598	22	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr8_RagTag	127563216	INS_061	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr6_RagTag	179076777	INS_062	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr7_RagTag	123769677	INS_064	0	20	genic	Gypsy_LTR_retrotransposon	RLG_prem1	RLG_prem1
+B73D4	chr8_RagTag	153896420	INS_065	-63	19	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D4	chr4_RagTag	143731652	INS_066	3953	21	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D4	chr5_RagTag	217858032	INS_068	-1543	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr8_RagTag	5658551	INS_069	1051	21	downstream	PIF_Harbinger_TIR_transposon	TE_00004831	DTH, other
+B73D4	chr9_RagTag	113831187	INS_071	0	20	genic	PIF_Harbinger_TIR_transposon	DTH_ZM00355	DTH, other
+B73D4	chr7_RagTag	4990491	INS_074	-118	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr1_RagTag	20753764	INS_076	-1624	19	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D4	chr6_RagTag	165597712	INS_077	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D4	chr9_RagTag	137841660	INS_078	931	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr4_RagTag	193845145	INS_001	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr8_RagTag	196203346	INS_003	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr8_RagTag	104108876	INS_004	-305	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr7_RagTag	201253394	INS_005	979	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr8_RagTag	143710596	INS_009	-16606	16	upstream	hAT_TIR_transposon	DTA_ZM00039	DTA_ZM00039
+B73D7c	chr8_RagTag	184470899	INS_010	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr3_RagTag	226525649	INS_011	162	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr6_RagTag	164571238	INS_012	-456	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr1_RagTag	31348823	INS_013	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr5_RagTag	217159212	INS_014	-30056	13	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D7c	chr2_RagTag	22578424	INS_016	-97	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr8_RagTag	102234757	INS_017	-76520	4	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D7c	chr10_RagTag	61094652	INS_018	26559	26	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr6_RagTag	159611247	INS_019	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr3_RagTag	141227551	INS_020	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr5_RagTag	45203242	INS_021	89936	38	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D7c	chr2_RagTag	83127024	INS_022	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr10_RagTag	105101626	INS_023	109555	-1	>100kb	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr3_RagTag	12118283	INS_024	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr1_RagTag	202871807	INS_025	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr5_RagTag	160238485	INS_027	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr6_RagTag	22415434	INS_028	-3922	19	upstream	Gypsy_LTR_retrotransposon	RLG_prem1	RLG_prem1
+B73D7c	chr9_RagTag	157032994	INS_029	-516	19	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00355	DTH, other
+B73D7c	chr3_RagTag	103415090	INS_030	-18083	16	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D7c	chr3_RagTag	202471067	INS_032	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr7_RagTag	194890067	INS_033	-10621	17	upstream	hAT_TIR_transposon	DTA_ZM00243	DTA_ZM00243
+B73D7c	chr1_RagTag	251050405	INS_034	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr5_RagTag	12609252	INS_035	8190	22	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr6_RagTag	169300499	INS_037	0	20	genic	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D7c	chr2_RagTag	20115535	INS_039	2474	21	downstream	hAT_TIR_transposon	DTA_ZM00243	DTA_ZM00243
+B73D7c	chr3_RagTag	215297243	INS_040	-5828	18	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr6_RagTag	71583208	INS_041	45508	30	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D7c	chr4_RagTag	123732200	INS_043	86701	38	downstream	hAT_TIR_transposon	DTA_ZM00195	DTA, other
+B73D7c	chr2_RagTag	232719109	INS_044	-9788	18	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr9_RagTag	23538451	INS_045	0	20	genic	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D7c	chr5_RagTag	188290298	INS_046	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D7c	chr10_RagTag	135811226	INS_047	-35007	12	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D7c	chr2_RagTag	187968977	INS_048	0	20	genic	hAT_TIR_transposon	DTA_ZM00039	DTA_ZM00039
+B73D7c	chr8_RagTag	72352659	INS_050	0	20	genic	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D7c	chr1_RagTag	207908804	INS_051	10736	23	downstream	hAT_TIR_transposon	DTA_ZM00039	DTA_ZM00039
+B73D7c	chr3_RagTag	439863	INS_053	-8121	18	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D10	chr2_RagTag	175148555	INS_001	0	20	genic	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D10	chr6_RagTag	112324415	INS_002	420	21	downstream	PIF_Harbinger_TIR_transposon	TE_00016030	DTH, other
+B73D10	chr3_RagTag	178126675	INS_003	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr10_RagTag	89542226	INS_004	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr1_RagTag	163800596	INS_008	-258308	-1	>100kb	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr2_RagTag	34367605	INS_010	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr3_RagTag	199955705	INS_011	0	20	genic	hAT_TIR_transposon	DTA_ZM00039	DTA_ZM00039
+B73D10	chr3_RagTag	183091105	INS_012	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr1_RagTag	122164988	INS_013	-43972	11	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr3_RagTag	235420227	INS_015	-308	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr4_RagTag	194872225	INS_016	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr7_RagTag	63257941	INS_019	110975	-1	>100kb	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr3_RagTag	216628768	INS_023	5334	22	downstream	PIF_Harbinger_TIR_transposon	TE_00016030	DTH, other
+B73D10	chr5_RagTag	12943490	INS_024	0	20	genic	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D10	chr3_RagTag	200033136	INS_025	4557	21	downstream	hAT_TIR_transposon	DTA_ZM00210	DTA, other
+B73D10	chr3_RagTag	29652355	INS_026	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr9_RagTag	21888359	INS_027	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr8_RagTag	81603401	INS_028	348	21	downstream	hAT_TIR_transposon	DTA_ZM00210	DTA, other
+B73D10	chr5_RagTag	178496625	INS_029	-10401	17	upstream	Gypsy_LTR_retrotransposon	RLG_prem1	RLG_prem1
+B73D10	chr3_RagTag	22685585	INS_031	-48278	10	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr1_RagTag	9224917	INS_034	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr1_RagTag	203019063	INS_036	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr2_RagTag	193642425	INS_038	3678	21	downstream	PIF_Harbinger_TIR_transposon	TE_00016030	DTH, other
+B73D10	chr1_RagTag	20884662	INS_039	0	20	genic	hAT_TIR_transposon	DTA_ZM00039	DTA_ZM00039
+B73D10	chr2_RagTag	161923476	INS_041	32815	27	downstream	Gypsy_LTR_retrotransposon	RLG_prem1	RLG_prem1
+B73D10	chr9_RagTag	6074398	INS_042	1601253	-1	>100kb	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr4_RagTag	47328912	INS_043	-535	19	upstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr2_RagTag	21483025	INS_044	45257	30	downstream	hAT_TIR_transposon	DTA_ZM00243	DTA_ZM00243
+B73D10	chr1_RagTag	272778896	INS_045	305	21	downstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D10	chr8_RagTag	189628683	INS_046	-869	19	upstream	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D10	chr2_RagTag	130461262	INS_047	-42370	11	upstream	PIF_Harbinger_TIR_transposon	TE_00016030	DTH, other
+B73D10	chr9_RagTag	135851550	INS_048	0	20	genic	PIF_Harbinger_TIR_transposon	DTH_ZM00358	DTH_ZM00358
+B73D10	chr9_RagTag	158294217	INS_049	2521	21	downstream	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr3_RagTag	123544960	INS_050	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr7_RagTag	194667956	INS_051	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
+B73D10	chr2_RagTag	175872511	INS_052	0	20	genic	Mutator_TIR_transposon	DTM_Zm00796	DTM_Zm00796
