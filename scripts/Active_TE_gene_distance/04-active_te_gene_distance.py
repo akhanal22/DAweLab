@@ -89,44 +89,33 @@ def to_bin(d, bin_bp, nb):
     return b
 
 
-# TE family groups for bar colours, stacking order bottom -> top (label, colour)
+# TE family groups for bar colours (Okabe-Ito), stacking order bottom -> top
 FAMILY_GROUPS = [
-    ('DTM_Zm00796', '#0072B2'),
-    ('DTH_ZM00358', '#E69F00'),
-    ('DTH, other', '#F0E442'),
-    ('DTA_ZM00039', '#009E73'),
-    ('DTA_ZM00243', '#7FD1B9'),
-    ('DTA, other', '#C9EBDF'),
-    ('RLC_giepum', '#882E72'),
-    ('RLC_nowuv', '#CC79A7'),
-    ('RLG_prem1', '#3A3A3A'),
+    ('DTM_Zm00796 (Mutator MITE)', '#0072B2'),
+    ('DTH_ZM00358 (PIF/Harbinger)', '#E69F00'),
+    ('Other PIF/Harbinger', '#F0E442'),
+    ('hAT (DTA)', '#009E73'),
+    ('Copia LTR (RNA)', '#882E72'),
+    ('Gypsy LTR (RNA)', '#3A3A3A'),
 ]
-SUPERFAMILY = {'DTM': 'Mutator', 'DTH': 'PIF/Harbinger', 'DTA': 'hAT', 'RLC': 'Copia', 'RLG': 'Gypsy'}
 TE_SAMPLES = ['B73D1', 'B73D2', 'B73D4', 'B73D7c1', 'B73D10']
-# intact LTRs only carry coordinate names in EDTA; family = best maizeTE02052020 blastn hit
-LTR_FAMILY_TSV = HERE / 'j702_active_TE_LTR_families.tsv'
-
-
-def ltr_families():
-    if not LTR_FAMILY_TSV.exists():
-        return {}
-    t = pd.read_csv(LTR_FAMILY_TSV, sep='\t')
-    return dict(zip(t.EDTA_name, t.family))
 
 
 def family_group(ftype, name):
-    if name in {g for g, _ in FAMILY_GROUPS}:
-        return name
+    if name == 'DTM_Zm00796':
+        return FAMILY_GROUPS[0][0]
+    if name == 'DTH_ZM00358':
+        return FAMILY_GROUPS[1][0]
     if ftype.startswith('PIF_Harbinger'):
-        return 'DTH, other'
+        return FAMILY_GROUPS[2][0]
     if ftype.startswith('hAT'):
-        return 'DTA, other'
+        return FAMILY_GROUPS[3][0]
     if ftype.startswith('Copia'):
-        return 'RLC, other'
+        return FAMILY_GROUPS[4][0]
     if ftype.startswith('Gypsy'):
-        return 'RLG, other'
+        return FAMILY_GROUPS[5][0]
     if ftype.startswith('Mutator'):
-        return 'DTM, other'
+        return 'Other Mutator'
     return 'Other'
 
 
@@ -149,9 +138,7 @@ def add_family(obs, te_dir):
     miss = [k for k in zip(obs.MA_line, obs.TE_insertion_ID) if k not in fam]
     if miss:
         print(f'WARNING: {len(miss)} insertions without a TE family, e.g. {miss[:3]}')
-    ltr = ltr_families()
     ft = [fam.get(k, ('', '')) for k in zip(obs.MA_line, obs.TE_insertion_ID)]
-    ft = [(f, ltr.get(n, n)) for f, n in ft]
     obs['TE_superfamily'] = [f for f, _ in ft]
     obs['TE_family'] = [n for _, n in ft]
     obs['TE_family_group'] = [family_group(f, n) for f, n in ft]
@@ -162,33 +149,26 @@ def plot(a, root, obs, tab, nb, nbins):
     n = len(obs)
     plt.rcParams.update({'font.family': 'sans-serif',
                          'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'],
-                         'font.size': 6, 'axes.linewidth': 0.6, 'xtick.major.width': 0.6,
-                         'ytick.major.width': 0.6, 'xtick.major.size': 2, 'ytick.major.size': 2,
-                         'pdf.fonttype': 42, 'svg.fonttype': 'none'})
+                         'font.size': 8, 'axes.linewidth': 0.7, 'pdf.fonttype': 42,
+                         'svg.fonttype': 'none'})
     x = np.arange(nbins) - nb
-    fig, ax = plt.subplots(figsize=(2.9, 1.9))
+    fig, ax = plt.subplots(figsize=(7.0, 3.0))
     if a.color_by == 'family':
-        known = [g for g, _ in FAMILY_GROUPS]
-        groups = known + sorted(set(obs.TE_family_group) - set(known))
-        colmap = dict(FAMILY_GROUPS)
+        groups = [g for g, _ in FAMILY_GROUPS] + sorted(set(obs.TE_family_group) - {g for g, _ in FAMILY_GROUPS})
+        colmap = dict(FAMILY_GROUPS); colmap.setdefault('Other Mutator', '#56B4E9'); colmap.setdefault('Other', '#999999')
         shown = obs[obs.bin >= 0]
         bottom = np.zeros(nbins)
         handles, labels = [], []
         for g in groups:
-            ng = int((obs.TE_family_group == g).sum())
-            if ng == 0:
+            sel = shown[shown.TE_family_group == g]
+            cnt = np.bincount(sel.bin, minlength=nbins)
+            if cnt.sum() == 0 and g not in set(obs.TE_family_group):
                 continue
-            cnt = np.bincount(shown[shown.TE_family_group == g].bin, minlength=nbins)
             ax.bar(x, cnt, bottom=bottom, width=0.85, color=colmap.get(g, '#999999'),
-                   edgecolor='white', linewidth=0.2, zorder=2)
+                   edgecolor='white', linewidth=0.25, zorder=2)
             bottom += cnt
-            sf = SUPERFAMILY.get(g[:3], '')
-            if g.endswith('other'):
-                k = obs[obs.TE_family_group == g].TE_family.nunique()
-                lab = f'{sf}, other ({k} families)'
-            else:
-                lab = f'{g} ({sf})'
-            handles.append(Patch(color=colmap.get(g, '#999999'), lw=0)); labels.append(f'{lab}  {ng}')
+            handles.append(Patch(color=colmap.get(g, '#999999')))
+            labels.append(f'{g} (n = {(obs.TE_family_group == g).sum()})')
         assert (bottom == obs_counts).all(), 'family stack does not match observed counts'
     else:
         cols = np.where(x == 0, '#0d9878', np.where(x < 0, '#5b7fa6', '#c07a3a'))
@@ -196,34 +176,35 @@ def plot(a, root, obs, tab, nb, nbins):
         handles = [Patch(color='#5b7fa6'), Patch(color='#0d9878'), Patch(color='#c07a3a')]
         labels = ['Upstream (5′)', 'Gene body', 'Downstream (3′)']
     ax.step(np.r_[x - .5, x[-1] + .5], np.r_[mean, mean[-1]], where='post', color='#202020',
-            lw=0.6, ls=(0, (3, 2)), zorder=3)
+            lw=0.8, ls=(0, (3, 2)), zorder=3)
     for xi, o, q in zip(x, obs_counts, tab.p_two_sided):
         if o and q < 0.05:
-            ax.text(xi, o + 0.3, '*', ha='center', va='bottom', fontsize=7, zorder=4)
-    handles.append(Line2D([], [], color='#202020', lw=0.6, ls=(0, (3, 2))))
-    labels.append('Random expectation')
-    ax.legend(handles, labels, frameon=False, fontsize=5, loc='upper left', bbox_to_anchor=(1.01, 1.02),
-              handlelength=1.1, handleheight=0.8, handletextpad=0.4, labelspacing=0.22, borderaxespad=0,
-              title=f'Active TE insertions (n = {n})', title_fontsize=5.5, alignment='left')
+            ax.text(xi, o + 0.3, '*', ha='center', va='bottom', fontsize=8)
+    nout = int((obs.bin < 0).sum())
+    ax.set_title(f'Observed active TE insertions (n = {n}; {nout} lie '
+                 f'>{a.window_kb} kb from any gene, not shown)', loc='left', fontsize=9)
+    handles.append(Line2D([], [], color='#202020', lw=0.8, ls=(0, (3, 2))))
+    labels.append(f'Random expectation (mean of {a.permutations:,})')
+    ax.legend(handles, labels, frameon=False, fontsize=7 if a.color_by == 'family' else 7.5,
+              loc='upper right', handlelength=1.4, labelspacing=0.3)
 
     ticks = [-nb, -nb // 2, 0, nb // 2, nb]
     ax.set_xticks(ticks, [f'−{a.window_kb} kb', f'−{a.window_kb // 2} kb', 'Gene',
                           f'+{a.window_kb // 2} kb', f'+{a.window_kb} kb'])
-    ax.set_xlabel(f'Position relative to nearest gene ({a.bin_kb} kb bins)', labelpad=1.5)
-    ax.set_ylim(0, max(obs_counts.max(), mean.max()) * 1.08)
-    ax.set_ylabel('Insertions per bin', labelpad=1.5)
+    ax.set_xlabel(f'Position relative to nearest gene ({a.bin_kb} kb bins; '
+                  'upstream = 5′ of TSS, strand-aware)', fontsize=8.5)
+    ax.set_ylim(0, max(obs_counts.max(), mean.max()) * 1.15)
+    ax.set_ylabel('Insertions per bin', fontsize=8.5)
     ax.spines[['top', 'right']].set_visible(False)
-    ax.tick_params(axis='both', labelsize=5.5, pad=1.5)
-    ax.set_axisbelow(True); ax.grid(axis='y', lw=0.5, color='#ebebeb', zorder=0)
+    ax.set_axisbelow(True); ax.grid(axis='y', lw=0.5, alpha=0.25)
     ax.set_xlim(-nb - 0.8, nb + 0.8)
-    nout = int((obs.bin < 0).sum())
-    fig.text(0.0, -0.01, f'* empirical two-sided p < 0.05 vs random placement (per bin, uncorrected); '
-             f'{nout} insertions\n>{a.window_kb} kb from any gene not shown; upstream = 5′ of TSS (strand-aware)', fontsize=4.8, color='#444',
-             transform=fig.transFigure, va='top')
+    fig.text(0.01, 0.005, '* empirical two-sided p < 0.05 vs random placement (per bin, uncorrected)',
+             fontsize=6.5, color='#444')
+    fig.tight_layout(pad=0.4, rect=[0, 0.02, 1, 1])
     out = a.out_prefix + ('' if a.color_by == 'position' else '_by_family')
     for ext in ['png', 'pdf', 'svg']:
         fig.savefig(root / f'{out}.{ext}', dpi=600 if ext == 'png' else None,
-                    bbox_inches='tight', pad_inches=0.02)
+                    bbox_inches='tight', pad_inches=0.03)
     plt.close(fig)
 
 

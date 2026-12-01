@@ -5,8 +5,6 @@ Script : 04-active_te_gene_distance.py   (defaults: --window-kb 100 --bin-kb 5 -
          (imports LENS, AGP gaps and the active TE table loader from 01-run_agp_gap_excluded_permutation.py)
 Inputs : active_TE_J702_reference_insertion_sites.tsv, J702.liftoff.gff3, J702 RagTag AGP,
          <line>_TE_results/combined_matches.csv (TE family of each insertion; --te-results-dir)
-         j702_active_TE_LTR_families.tsv (maizeTE family of the 13 intact LTR insertions; from
-         j702_active_TE_LTR_insertions.fa blastn vs maizeTE02052020 -> j702_active_TE_LTR_vs_maizeTE.blastn.tsv)
 Tables : j702_active_TE_gene_distance.insertions.tsv / .bins.tsv / .summary.tsv
 =====================================================================================================
 
@@ -43,21 +41,12 @@ Per-bin p values were not corrected for multiple testing.
 
 For display, each insertion was labelled with the TE family it matched in the insertion
 annotation (<line>_TE_results/combined_matches.csv; first qualifying match per insertion). All
-255 insertions had a family. DNA transposon families carried maize TE database names (EDTA
-homology to maizeTE02052020) or EDTA de novo names (TE_000xxxxx). The 13 intact LTR
-retrotransposons were annotated structurally by EDTA and had only coordinate names, so each was
-extracted from its MA line assembly (SAMtools faidx) and searched against the maizeTE02052020
-library with blastn (BLAST+ 2.16.0, e-value <= 1e-20). Each element was assigned the family of
-the library entry with the highest summed bit score. Seven Copia elements matched RLC_giepum
-(96-98% identity; elements 10.8-11.8 kb), one Copia element matched RLC_nowuv (100% identity, 5.2 kb) and all
-five Gypsy elements matched RLG_prem1 (93-96% identity; the second-best hit was RLG_egisu in
-every case). This gave 17 families. Families are named with the Wicker code of their
-superfamily (DTM, Mutator; DTH, PIF/Harbinger; DTA, hAT; RLC, Copia; RLG, Gypsy). All LTR families,
-and named DNA transposon families with at least five insertions, were shown separately; the
-remaining DNA transposon families (EDTA de novo families and named families with fewer than
-five insertions) were combined per superfamily (PIF/Harbinger, other: 7 families; hAT, other: 3 families). Bars were stacked by family. The
-random expectation and the tests were computed for all insertions together, not per family.
-Analyses used Python 3.10 (NumPy, pandas, Matplotlib).
+255 insertions had a family. The 27 families were grouped into six classes: the Mutator MITE
+family DTM_Zm00796 (n = 154), the PIF/Harbinger family DTH_ZM00358 (n = 36), other PIF/Harbinger
+families (n = 26), hAT (DTA) families (n = 26), and the RNA transposons Copia LTR (n = 8) and
+Gypsy LTR (n = 5) retrotransposons. Bars were stacked by these classes. The random expectation
+and the tests were computed for all insertions together, not per family. Analyses used Python
+3.10 (NumPy, pandas, Matplotlib).
 
 
 RESULTS (observed vs mean of 10,000 random placements)
@@ -72,9 +61,8 @@ and only 5 insertions lay more than 100 kb from any gene (expected 31.6; 0.16-fo
 than expected (upstream 88 vs 112.9, p = 0.003; downstream 66 vs 90.2, p = 0.002).
 The gene-proximal peak was made up mostly of the Mutator MITE DTM_Zm00796, which contributed 74
 of the 96 gene-body insertions; 127 of its 154 insertions (82%) were in a gene or within 5 kb.
-The other families showed the same pattern at lower numbers (in a gene or within 5 kb:
-DTH_ZM00358 21/36, other PIF/Harbinger 18/26, DTA_ZM00039 6/9, DTA_ZM00243 4/9, other hAT 6/8,
-RLG_prem1 3/5, RLC_giepum 3/7, RLC_nowuv 0/1). All five
+The other classes showed the same pattern at lower numbers (in a gene or within 5 kb:
+DTH_ZM00358 21/36, other PIF/Harbinger 18/26, hAT 16/26, Gypsy 3/5, Copia 3/8). All five
 insertions more than 100 kb from a gene were DTM_Zm00796.
 
 
@@ -82,12 +70,9 @@ FIGURE LEGEND
 Position of private active TE insertions relative to the nearest gene. Bars show the number of
 observed insertions (n = 255, five MA lines) in 5 kb bins up to 100 kb upstream (left, 5' of the
 TSS) and downstream (right, 3' of the TES) of the nearest Liftoff gene, taking account of gene
-strand. The central bar ("Gene") is insertions inside gene spans. Bars are stacked by TE family
-(DNA transposons: DTM, Mutator; DTH, PIF/Harbinger; DTA, hAT. LTR retrotransposons: RLC, Copia;
-RLG, Gypsy). LTR families were assigned by blastn against the maizeTE02052020 library. EDTA de novo
-DNA transposon families and named ones with fewer than five insertions are combined per
-superfamily ("other"). The number after each
-family in the key is its total number of insertions. Five insertions
+strand. The central bar ("Gene") is insertions inside gene spans. Bars are stacked by TE family:
+DTM_Zm00796 (Mutator MITE), DTH_ZM00358 (PIF/Harbinger), other PIF/Harbinger, hAT (DTA), and the
+RNA transposons Copia LTR and Gypsy LTR; n in the key is the total per class. Five insertions
 more than 100 kb from any gene are not shown. The dashed line is the mean count per bin from
 10,000 random placements of the same number of insertions on the same chromosomes, excluding
 assembly gaps (all families together). Asterisks mark bins with observed insertions whose
