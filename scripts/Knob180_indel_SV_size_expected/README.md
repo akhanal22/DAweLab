@@ -1,5 +1,19 @@
 # knob180 indel and SV sizes: observed vs random expectation
 
+**Publication figure: `knob180_SV_size_units.{png,pdf,svg}` (validated SVs only)**, made by
+`plot_knob180_sv_size_units.py` from the saved tables (run the two commands below first):
+(a) SV size with the random expectation per doubling size bin and asterisks (p < 0.05);
+(b) SVs per knob180 repeat-unit equivalent, deletions and insertions stacked.
+Methods/results/legend: `METHODS_and_legend_SV_only.txt`.
+```bash
+python plot_knob180_sv_size_units.py \
+    --variants knob/knob180_indel_SV_sizes_with_expected.variants.tsv \
+    --expected knob/knob180_indel_SV_sizes_expected.fine.tsv \
+    --units permutation/j702_knob180_SV_breakpoints_ownanno_TABLE.tsv --out knob/knob180_SV_size_units
+```
+
+## Indel + SV version
+
 Makes `knob180_indel_SV_sizes_with_expected_units.{png,pdf,svg}`: top panel as below, bottom panel = number of
 knob180 SVs per knob180 repeat-unit equivalent (SV length / local unit length, from the breakpoint table of
 `permutation/10-knob180_sv_breakpoints.py`, deletions and insertions stacked). Without `--units-table` the script

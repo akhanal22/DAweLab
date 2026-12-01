@@ -1,0 +1,64 @@
+Manuscript text for figure knob180_SV_size_units.{png,pdf,svg}   (validated SVs only; publication version)
+Script : plot_knob180_sv_size_units.py (reads saved tables only)
+Inputs : knob180_indel_SV_sizes_with_expected.variants.tsv  (knob180 calls; plot_knob_cen_size_exact.py)
+         knob180_indel_SV_sizes_expected.fine.tsv           (random expectation; plot_knob_size_expected.py,
+                                                             --shuffles 10000 --seed 20261130)
+         j702_knob180_SV_breakpoints_ownanno_TABLE.tsv      (repeat units; permutation/10-knob180_sv_breakpoints.py)
+=====================================================================================================
+
+METHODS
+Size of structural variants in knob180 repeats, observed vs random
+
+We asked whether SVs occur in knob180 repeat arrays more or less often than expected from the
+amount of knob180 sequence, and at which sizes. We used the validated SyRI SVs larger than 50 bp
+from the five MA lines (n = 523). An SV was validated when its read-depth ratio was >= 0.70 and
+all junction and spanning-read checks passed; SVs with N in the REF or ALT allele were removed.
+knob180 regions were the EDTA annotations named knob180 in the J702 assembly (chromosomes 1-10).
+Overlapping annotations were merged, giving 43,452 intervals covering 57.6 Mb (2.63% of
+chromosomes 1-10). An SV was counted as knob180 if its span overlapped a knob180 interval (for an
+insertion, the insertion site; for a deletion, the deleted bases). This gave 32 SVs
+(16 deletions, 16 insertions).
+
+Expected counts came from 10,000 Monte Carlo placements. In each placement, every validated SV and
+private indel of every MA line was moved to a uniformly random position on J702 chromosomes 1-10,
+keeping its MA line, type (insertion or deletion) and size. Random positions excluded that MA
+line's AGP gaps and SyRI 500 kb bad bins, and a moved deletion had to fit inside one allowed
+interval. Each random SV was scored with the same knob180 overlap rule. Observed and random knob180
+SVs were counted in doubling size bins (51-100, 101-200, 201-400, 401-800, 801-1,600, 1,601-3,200
+and 3,201-6,400 bp). The expected count in each bin was the mean over the 10,000 placements and
+the 95% interval was the 2.5th-97.5th percentile. One-sided empirical p values were
+p_enrich = (1 + #{null >= obs}) / (N + 1) and p_deplete = (1 + #{null <= obs}) / (N + 1), with
+N = 10,000, and the two-sided p value was min(1, 2 x min(p_enrich, p_deplete)). The same test
+was applied to all SVs together. Bins with observed SVs and two-sided p < 0.05 are marked with
+an asterisk (the same rule as the gene-distance figure). Per-bin p values were not corrected for
+multiple testing.
+
+Repeat-unit equivalents. For each of the 32 knob180 SVs we took its length in knob180 repeat
+units from the breakpoint analysis: the SV length divided by the local knob180 unit length,
+measured from the knob180 copies flanking the SV (deletions on J702, insertions on the MA line's
+own assembly). The local unit was 180 bp for most SVs (range 162-192 bp). Values were rounded to
+the nearest whole unit and counted separately for deletions and insertions. Analyses used
+Python 3 (NumPy, Matplotlib).
+
+
+RESULTS
+Validated SVs were enriched in knob180 (32 observed vs 14.0 expected, 95% interval 7-22;
+2.3-fold, p < 0.001). All of the excess came from SVs of 401 bp to 6.4 kb: 27 observed vs 2.2
+expected (401-800 bp 5 vs 0.34; 801-1,600 bp 5 vs 0.43; 1,601-3,200 bp 14 vs 0.88, each
+p < 0.001; 3,201-6,400 bp 3 vs 0.56, p = 0.04). SVs of 51-400 bp were not enriched (5 observed vs
+10.7 expected), and no SV larger than 6.4 kb fell in knob180 (1.1 expected, p = 0.68).
+In repeat units, the 32 SVs ranged from 1 to 22 knob180 units (median 9.3; deletions 1-22,
+insertions 1-18). They were spread across this range rather than concentrated at one size, and
+deletions and insertions had similar distributions.
+
+
+FIGURE LEGEND
+Structural variants in knob180 repeats. (a) Size of the 32 validated SVs that overlap knob180
+repeats in the five MA lines; each bar is the number of SVs of that exact size (log x axis). The
+dashed line is the expected number of knob180 SVs per doubling size bin (51-100, 101-200 ...
+3,201-6,400 bp) from 10,000 random placements of all SVs (same MA line, type and size) on
+chromosomes 1-10, outside assembly gaps and SyRI bad bins; compare it with the total of the bars
+inside each bin. Asterisks mark bins with observed SVs and two-sided empirical p < 0.05 vs random
+placement (per bin, uncorrected), placed over the centre of the bin. (b) The same 32 SVs by
+length in knob180 repeat units (SV length / local knob180 unit length, rounded to the nearest
+unit). Dark orange, deletions (n = 16); light orange, insertions (n = 16).
