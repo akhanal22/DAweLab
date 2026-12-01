@@ -30,7 +30,7 @@ LTR_TSV = "permutation/j702_active_TE_LTR_families.tsv"
 PANELS = [("Mutator (DTM)", ("Mutator",)),
           ("PIF/Harbinger (DTH)", ("PIF_Harbinger",)),
           ("hAT (DTA)", ("hAT",)),
-          ("LTR retrotransposons (RLC, Copia; RLG, Gypsy)", ("Copia", "Gypsy"))]
+          ("LTR retrotransposons (RLC Copia, RLG Gypsy)", ("Copia", "Gypsy"))]
 OUT = "active_te_insertions_by_named_family_per_line"
 
 ltr = {r["EDTA_name"]: r["family"] for r in csv.DictReader(open(LTR_TSV), delimiter="\t")}
@@ -61,7 +61,7 @@ for title, pref in PANELS:
 assert sum(len(f) for _, f in groups) == len(counts), "family without a panel"
 
 nrow = [len(f) for _, f in groups]
-ROW, GAP, TOP, BOT, W, LEFT = 0.13, 0.36, 0.22, 0.30, 3.3, 0.62     # inches
+ROW, GAP, TOP, BOT, W, LEFT = 0.092, 0.13, 0.17, 0.02, 2.6, 0.58     # inches
 H = TOP + BOT + ROW * sum(nrow) + GAP * (len(groups) - 1)
 fig = plt.figure(figsize=(W, H))
 axes, ytop = [], H - TOP
@@ -74,30 +74,29 @@ for ax, (title, fams) in zip(axes, groups):
     left = np.zeros(len(fams))
     for s in SAMPLES:
         v = np.array([counts[f][s] for f in fams])
-        ax.barh(y, v, left=left, height=0.72, color=LINE_COL[s], ec="white", lw=0.3, zorder=2)
+        ax.barh(y, v, left=left, height=0.55, color=LINE_COL[s], ec="white", lw=0.25, zorder=2)
         left += v
     xmax = left.max()
     for yi, t in zip(y, left):
-        ax.text(t + xmax * 0.012, yi, f"{int(t)}", va="center", ha="left", fontsize=5.3)
-    ax.set_yticks(y, fams, fontsize=5.5)
+        ax.text(t + xmax * 0.012, yi, f"{int(t)}", va="center", ha="left", fontsize=5)
+    ax.set_yticks(y, fams, fontsize=5.2)
     ax.set_ylim(len(fams) - 0.5, -0.5)
     ax.set_xlim(0, xmax * 1.1)
-    ax.xaxis.get_major_locator().set_params(integer=True, nbins=6)
     ax.tick_params(axis="y", length=0, pad=2)
-    ax.tick_params(axis="x", labelsize=5.3, pad=1.2)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.grid(axis="x", color="#ebebeb", lw=0.5, zorder=0); ax.set_axisbelow(True)
+    ax.set_xticks([])
+    ax.spines[["top", "right", "bottom"]].set_visible(False)
+    ax.spines["left"].set_linewidth(0.5)
     tot = int(left.sum())
-    ax.set_title(f"{title}  n = {tot}", loc="left", fontsize=6, fontweight="bold", pad=1.5)
+    ax.text(-LEFT / (W - LEFT - 0.12), 1.0, f"{title} (n = {tot})", transform=ax.transAxes, ha="left",
+            va="bottom", fontsize=5.6, fontweight="bold")
     for f in fams:
         rows.append((title, f, ftype[f], ";".join(k for k, _ in klass[f].most_common()),
                      *[counts[f][s] for s in SAMPLES], sum(counts[f].values())))
-axes[-1].set_xlabel("Active TE insertions", labelpad=1.5)
 ntot = sum(sum(c.values()) for c in counts.values())
 fig.legend([Patch(color=LINE_COL[s]) for s in SAMPLES],
            [f"{s} ({sum(counts[f][s] for f in counts)})" for s in SAMPLES],
-           loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=5, frameon=False, fontsize=5.2,
-           handlelength=0.9, handleheight=0.8, handletextpad=0.3, columnspacing=0.7, borderaxespad=0)
+           loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=5, frameon=False, fontsize=4.6,
+           handlelength=0.7, handleheight=0.7, handletextpad=0.2, columnspacing=0.45, borderaxespad=0, labelspacing=0.2)
 for ext in ("png", "pdf", "svg"):
     fig.savefig(f"{OUT}.{ext}", dpi=600 if ext == "png" else None, bbox_inches="tight", pad_inches=0.02)
 with open(f"{OUT}.tsv", "w") as fh:

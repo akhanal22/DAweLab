@@ -13,6 +13,6 @@ hAT (DTA)	DTA_ZM00243	hAT_TIR_transposon	MITE/DTA	4	2	0	2	1	9
 hAT (DTA)	DTA_ZM00073	hAT_TIR_transposon	MITE/DTA	1	0	3	0	0	4
 hAT (DTA)	DTA_ZM00210	hAT_TIR_transposon	MITE/DTA	1	0	0	0	2	3
 hAT (DTA)	DTA_ZM00195	hAT_TIR_transposon	MITE/DTA	0	0	0	1	0	1
-LTR retrotransposons (RLC, Copia; RLG, Gypsy)	RLC_giepum	Copia_LTR_retrotransposon	LTR/Copia	0	5	2	0	0	7
-LTR retrotransposons (RLC, Copia; RLG, Gypsy)	RLG_prem1	Gypsy_LTR_retrotransposon	LTR/Gypsy	1	0	1	1	2	5
-LTR retrotransposons (RLC, Copia; RLG, Gypsy)	RLC_nowuv	Copia_LTR_retrotransposon	LTR/Copia	0	1	0	0	0	1
+LTR retrotransposons (RLC Copia, RLG Gypsy)	RLC_giepum	Copia_LTR_retrotransposon	LTR/Copia	0	5	2	0	0	7
+LTR retrotransposons (RLC Copia, RLG Gypsy)	RLG_prem1	Gypsy_LTR_retrotransposon	LTR/Gypsy	1	0	1	1	2	5
+LTR retrotransposons (RLC Copia, RLG Gypsy)	RLC_nowuv	Copia_LTR_retrotransposon	LTR/Copia	0	1	0	0	0	1
