@@ -176,7 +176,7 @@ def main():
                 xs += [x0, x1]; ys += [max(m, floor), max(m, floor)]
                 if o_ and pv < 0.05:                 # same rule as the gene-distance figure
                     ann.append(((x0 + x1) / 2, max(top_, floor)))
-            ax.plot(xs, ys, color="#202020", lw=0.7, ls=(0, (3, 2)), zorder=3, drawstyle="default")
+            ax.plot(xs, ys, color="#202020", lw=0.4, ls=(0, (3, 2)), zorder=1.5, drawstyle="default")
             ymax_e = max(ymax, max(ys))
             ax.set_ylim(floor, ymax_e * 3.0)
             for xa, ya in ann:
@@ -196,7 +196,7 @@ def main():
         hd = [Patch(color=BLUE, label=f"{lab[0]} (n = {len(sizes[g]['indel'])})"),
               Patch(color=ORANGE, label=f"{lab[1]} (n = {len(sizes[g]['sv'])})")]
         if a.expected and g == "knob180":
-            hd.append(Line2D([], [], color="#202020", lw=0.7, ls=(0, (3, 2)),
+            hd.append(Line2D([], [], color="#202020", lw=0.4, ls=(0, (3, 2)),
                              label="Random exp. (mean of 10,000)"))
         ax.legend(handles=hd,
                   frameon=False, fontsize=5.5, loc="upper right", handlelength=0.8, handletextpad=0.4,
