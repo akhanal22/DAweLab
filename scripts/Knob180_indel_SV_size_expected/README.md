@@ -1,24 +1,25 @@
 # knob180 indel and SV sizes: observed vs random expectation
 
-**Publication figure (2026-12-02): `figures/knob180_indel_SV_sizes_with_expected_units_equalbins.{png,pdf,svg}`**
-- Top: knob180 indels and validated SVs vs the random expectation, observed and expected in the SAME size bins
-  (indels 1, 2, 3-5, 6-10, 11-20, 21-50 bp; SVs 51-100 ... 3.2-6.4 kb, >6.4 kb). Every bin is one equal-width
-  slot and the bars are as wide as the bottom-panel bars.
+**Publication figure (2026-12-02): `figures/knob180_indel_SV_sizes_with_expected_units_linlog.{png,pdf,svg}`**
+- Top: knob180 indels and validated SVs vs the random expectation. x axis linear 1-50 bp (indels, one bin
+  per bp) and log above 50 bp (SVs, doubling bins 51-100 ... 3.2-6.4 kb); the dashed expected line uses
+  the same bins. SV bars are as wide as the bottom-panel bars.
 - Bottom: SVs per knob180 repeat-unit equivalent.
-- Random placement is now on each call's OWN chromosome (same rule as the AGP enrichment chart and the
-  gene-distance null); `--genome-wide` gives the old anywhere-on-chr1-10 placement. Result nearly unchanged
-  (indels 21 vs 119.8 expected, SVs 32 vs 14.7).
+- Random placement is on each call's OWN chromosome (same rule as the AGP enrichment chart and the
+  gene-distance null); `--genome-wide` gives the old anywhere-on-chr1-10 placement. Indels 21 vs 119.8
+  expected, SVs 32 vs 14.7.
 - Methods, results and legend: `METHODS_and_legend.txt`.
+- Alternative with equal-width slots for every bin: `figures/knob180_indel_SV_sizes_with_expected_units_equalbins.*`
+  (`--equal-slots <.eqbins.tsv>` instead of `--bin-svs`).
 
 ```bash
 python plot_knob_size_expected.py --shuffles 10000 --seed 20261130 \
     --run-dir permutation/perline_badbin_knob_allchr_genomewide_pieces1Mb_genic \
     --out knob/knob180_indel_SV_sizes_expected_samechrom          # ~40 s; .tsv, .fine.tsv, .eqbins.tsv
-python plot_knob_cen_size_exact.py --layout knob \
+python plot_knob_cen_size_exact.py --layout knob --bin-svs \
     --expected knob/knob180_indel_SV_sizes_expected_samechrom.fine.tsv \
-    --equal-slots knob/knob180_indel_SV_sizes_expected_samechrom.eqbins.tsv \
     --units-table permutation/j702_knob180_SV_breakpoints_ownanno_TABLE.tsv \
-    --out knob/knob180_indel_SV_sizes_with_expected_units_equalbins
+    --out knob/knob180_indel_SV_sizes_with_expected_units_linlog
 ```
 
 ## Previous versions (2026-12-01, genome-wide placement, exact-size bars)

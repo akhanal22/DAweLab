@@ -171,9 +171,17 @@ def main():
                 ed = [51, 101, 201, 401, 801, 1601, 3201, 6401]          # same bins as the expectation
                 cnt = np.array([((v >= lo) & (v < hi)).sum() for lo, hi in zip(ed[:-1], ed[1:])])
                 l_ = X(np.array(ed[:-1]) - 1); r_ = X(np.array(ed[1:]) - 1)
-                gap = 0.12 * (r_ - l_)
-                ax.bar((l_ + gap), np.where(cnt > 0, cnt, np.nan), width=(r_ - l_) - 2 * gap, align="edge",
-                       color=col, ec="none", zorder=2)
+                if a.units_table:
+                    # same physical bar width as the bottom (repeat-unit) panel: bottom x span = umax + 0.9 units,
+                    # bar = 0.8 units; top x span = X(xmax) + 3; bar centred in its log bin
+                    import csv as _csv
+                    um = max(int(round(float(r["Units"]))) for r in _csv.DictReader(open(a.units_table), delimiter="\t"))
+                    wb = 0.8 * (float(X(xmax)) + 3) / (um + 0.9)
+                    ax.bar((l_ + r_) / 2, np.where(cnt > 0, cnt, np.nan), width=wb, color=col, ec="none", zorder=2)
+                else:
+                    gap = 0.12 * (r_ - l_)
+                    ax.bar((l_ + gap), np.where(cnt > 0, cnt, np.nan), width=(r_ - l_) - 2 * gap, align="edge",
+                           color=col, ec="none", zorder=2)
                 sv_bin_max = cnt.max()
                 continue
             u, cnt = np.unique(v, return_counts=True)
