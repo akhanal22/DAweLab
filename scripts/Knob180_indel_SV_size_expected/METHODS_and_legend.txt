@@ -2,7 +2,6 @@ Manuscript text for figure knob180_indel_SV_sizes_with_expected_units_linlog.{pn
   (top = size distribution vs random: x linear 1-50 bp (indels, one bin per bp) and log above 50 bp
    (SVs, doubling bins); observed and expected in the same bins; SV bars as wide as the bottom-panel bars;
    bottom = SVs per knob180 repeat-unit equivalent)
-Replaces the 2026-12-01 figure and the 2026-12-02 _binned / _equalbins versions.
 Random placement is within each call's own chromosome (same rule as the AGP enrichment chart and the
 active-TE gene-distance null).
 Scripts: plot_knob_size_expected.py  (Monte Carlo; --shuffles 10000 --seed 20261130, own chromosome)
