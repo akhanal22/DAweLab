@@ -69,6 +69,13 @@ def main():
     ap.add_argument("--units-table", default=None,
                     help="knob layout only: j702_knob180_SV_breakpoints_ownanno_TABLE.tsv (script 10); adds a "
                          "bottom panel = number of SVs per knob180 repeat-unit equivalent (column 'Units')")
+    ap.add_argument("--bin-svs", action="store_true",
+                    help="knob layout + --expected: draw observed SVs (>50 bp) as one bar per doubling bin "
+                         "(51-100, 101-200 ...), the same bins as the expected line")
+    ap.add_argument("--equal-slots", default=None,
+                    help="knob layout + --units-table: <out>.eqbins.tsv from plot_knob_size_expected.py; top panel "
+                         "drawn as equal-width slots (indels 1, 2, 3-5, 6-10, 11-20, 21-50 bp; SVs in doubling bins) "
+                         "with the same bar width as the bottom panel; observed, expected and p from that table")
     a = ap.parse_args()
 
     kd = defaultdict(list)
@@ -147,17 +154,27 @@ def main():
         R = ("knob180",)
         if a.units_table:
             fig, (ax0, axu) = plt.subplots(2, 1, figsize=(2.6, 3.3),
-                                           gridspec_kw={"height_ratios": [1.35, 1], "hspace": 0.42})
+                                           gridspec_kw={"height_ratios": [1.35, 1], "hspace": 0.62 if a.equal_slots else 0.42})
         else:
             fig, ax0 = plt.subplots(1, 1, figsize=(2.6, 1.85 if a.expected else 1.45))
         axes = [ax0]
     else:
         fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.0), sharex=True, gridspec_kw={"hspace": 0.38})
+    sv_bin_max = 0
     ymax = max(np.bincount(v).max() for g in R for v in sizes[g].values() if len(v))
-    for ax, g in zip(axes, R):
+    for ax, g in zip([] if a.equal_slots else axes, R):
         for k, col, w in (("indel", BLUE, 1.0), ("sv", ORANGE, 0.9)):
             v = np.array(sizes[g][k], int)
             if not len(v):
+                continue
+            if k == "sv" and a.bin_svs and a.expected and g == "knob180":
+                ed = [51, 101, 201, 401, 801, 1601, 3201, 6401]          # same bins as the expectation
+                cnt = np.array([((v >= lo) & (v < hi)).sum() for lo, hi in zip(ed[:-1], ed[1:])])
+                l_ = X(np.array(ed[:-1]) - 1); r_ = X(np.array(ed[1:]) - 1)
+                gap = 0.12 * (r_ - l_)
+                ax.bar((l_ + gap), np.where(cnt > 0, cnt, np.nan), width=(r_ - l_) - 2 * gap, align="edge",
+                       color=col, ec="none", zorder=2)
+                sv_bin_max = cnt.max()
                 continue
             u, cnt = np.unique(v, return_counts=True)
             ax.bar(X(u), cnt, width=w, color=col, ec="none", zorder=2)
@@ -179,12 +196,12 @@ def main():
                 else:
                     x0, x1 = float(X(lo_ - 1)), float(X(min(hi_ + 1, xmax)))
                     sv = np.array(sizes[g]["sv"], int); sv = sv[(sv >= lo_) & (sv <= hi_)]
-                    top_ = max([m] + list(np.unique(sv, return_counts=True)[1]))
+                    top_ = max([m] + ([len(sv)] if a.bin_svs else list(np.unique(sv, return_counts=True)[1])))
                 xs += [x0, x1]; ys += [max(m, floor), max(m, floor)]
                 if o_ and pv < 0.05:                 # same rule as the gene-distance figure
                     ann.append(((x0 + x1) / 2, max(top_, floor)))
-            ax.plot(xs, ys, color="#202020", lw=0.4, ls=(0, (3, 2)), zorder=1.5, drawstyle="default")
-            ymax_e = max(ymax, max(ys))
+            ax.plot(xs, ys, color="#202020", lw=0.4, ls=(0, (3, 2)), zorder=3 if a.bin_svs else 1.5, drawstyle="default")
+            ymax_e = max(ymax, max(ys), sv_bin_max if a.bin_svs else 0)
             ax.set_ylim(floor, ymax_e * 3.0)
             for xa, ya in ann:
                 ax.text(xa, ya * 1.08, "*", ha="center", va="bottom", fontsize=7, zorder=4)
@@ -215,7 +232,9 @@ def main():
     if a.layout == "knob":
         lin_t = [1, 25, 50]
     log_t = [200, 800, 3200] if a.layout == "knob" else [200, 800, 3200, 12800]
-    xaxes = axes[-1:]
+    if a.layout == "knob" and a.bin_svs:
+        log_t = [100, 200, 400, 800, 1600, 3200, 6400]           # bin edges (bars sit between them)
+    xaxes = [] if a.equal_slots else axes[-1:]
     for ax in xaxes:
         ax.set_xticks(list(X(lin_t)) + list(X(log_t)))
         if a.layout == "knob":
@@ -225,25 +244,85 @@ def main():
             ax.set_xticklabels([str(t) for t in lin_t] + [f"{t:,}" for t in log_t], fontsize=6, rotation=45, ha="right",
                                rotation_mode="anchor")
         ax.set_xlim(-1, X(xmax) + 2)
-    if a.layout == "knob":
+    if a.layout == "knob" and a.equal_slots:
+        import csv as _csv
         ax = axes[0]
+        rows_u = list(_csv.DictReader(open(a.units_table), delimiter="\t"))
+        umax_ = max(int(round(float(r["Units"]))) for r in rows_u)
+        eq = [l.rstrip("\n").split("\t") for l in list(open(a.equal_slots))[1:]]
+        lo_ = np.array([int(r[0]) for r in eq]); hi_ = np.array([int(r[1]) for r in eq])
+        ob = np.array([int(r[2]) for r in eq]); ex = np.array([float(r[3]) for r in eq])
+        pv = np.array([float(r[6]) for r in eq])
+        nind = int((hi_ <= LIN).sum())
+        xs_ = np.array([k + (1 if k >= nind else 0) for k in range(len(eq))], float)   # 1-slot gap at 50 bp
+        span_top = xs_[-1] + 1.2 - (xs_[0] - 0.7)
+        w_ = 0.8 * span_top / (umax_ + 1.2 - 0.3)        # same physical bar width as the bottom panel
+        cols_ = [BLUE] * nind + [ORANGE] * (len(eq) - nind)
+        ax.bar(xs_, np.where(ob > 0, ob, np.nan), width=w_, color=cols_, ec="none", zorder=2)
+        floor = 0.1
+        ex_f = np.maximum(ex, floor)
+        # dashed expected step: one flat segment per slot, drawn separately for indels and SVs
+        for sl in (slice(0, nind), slice(nind, None)):
+            xx = np.ravel([[x - 0.5, x + 0.5] for x in xs_[sl]]); yy = np.repeat(ex_f[sl], 2)
+            ax.plot(xx, yy, color="#202020", lw=0.4, ls=(0, (3, 2)), zorder=3)
+        for k in range(len(eq)):
+            if ob[k] and pv[k] < 0.05:                  # same rule as the gene-distance figure
+                ax.text(xs_[k], max(ob[k], ex_f[k]) * 1.08, "*", ha="center", va="bottom", fontsize=7, zorder=4)
+        ax.axvline((xs_[nind - 1] + xs_[nind]) / 2, color="#222", lw=0.35, zorder=1)
+        ax.set_yscale("log")
+        ax.set_ylim(floor, max(ob.max(), ex.max()) * 3.0)
+        ax.yaxis.set_major_locator(mt.FixedLocator([1, 2, 5, 10, 20, 50, 100]))
+        ax.yaxis.set_minor_locator(mt.NullLocator())
+        ax.yaxis.set_major_formatter(mt.FuncFormatter(lambda y, _: f"{y:g}"))
+        ax.yaxis.set_minor_formatter(mt.NullFormatter())
+
+        def lab_(lo, hi):
+            f = lambda v: f"{v / 1000:g}k" if v >= 1000 else str(v)
+            if hi >= 10**8:
+                return f">{f(lo - 1)}"
+            if lo == hi:
+                return str(lo)
+            if hi >= 1000:                               # 801-1600 -> 0.8–1.6k
+                return f"{(lo - 1) / 1000:g}–{hi / 1000:g}k"
+            return f"{lo}–{hi}"
+        ax.set_xticks(xs_)
+        ax.set_xticklabels([lab_(l, h) for l, h in zip(lo_, hi_)], fontsize=5, rotation=45, ha="right",
+                           rotation_mode="anchor")
+        ax.set_xlim(xs_[0] - 0.7, xs_[0] - 0.7 + span_top)
+        ax.grid(axis="y", color="#ebebeb", lw=0.5, zorder=0); ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
         ax.set_xlabel("Size (bp)", fontsize=6, labelpad=1.5)
         ax.set_ylabel("Calls (log)", fontsize=6, labelpad=1.5)
         ax.tick_params(axis="both", labelsize=5.5, length=2, pad=1.5)
-        if a.expected and not a.units_table:
-            fig.text(0.01, 0.99, "knob180", fontsize=6, fontweight="bold", va="top", ha="left")
-        elif not a.units_table:
-            ax.text(0.01, 0.97, "knob180", transform=ax.transAxes, fontsize=6, fontweight="bold", va="top")
-        if a.expected:
-            leg = ax.get_legend()
-            leg.remove()
-            ax.legend(handles=leg.legend_handles, labels=[t.get_text() for t in leg.get_texts()], ncol=2,
-                      frameon=False, fontsize=5, loc="lower right", bbox_to_anchor=(1.0, 1.0), handlelength=1.4,
-                      handletextpad=0.4, borderaxespad=0.1, labelspacing=0.25, columnspacing=0.8)
-        else:
-            ax.get_legend().set_bbox_to_anchor((1.0, 1.02))
-        for t in ax.get_legend().get_texts():
-            t.set_fontsize(5)
+        ax.tick_params(axis="x", labelsize=5)
+        ax.legend(handles=[Patch(color=BLUE, label=f"Indels (n = {len(sizes['knob180']['indel'])})"),
+                           Patch(color=ORANGE, label=f"Validated SVs (n = {len(sizes['knob180']['sv'])})"),
+                           Line2D([], [], color="#202020", lw=0.4, ls=(0, (3, 2)),
+                                  label="Random exp. (mean of 10,000)")], ncol=2,
+                  frameon=False, fontsize=5, loc="lower right", bbox_to_anchor=(1.0, 1.0), handlelength=1.4,
+                  handletextpad=0.4, borderaxespad=0.1, labelspacing=0.25, columnspacing=0.8)
+        fig.text(0.01, 0.005, "* (top) empirical two-sided p < 0.05 vs random placement (per bin, uncorrected)",
+                 fontsize=4.3, color="#444", va="bottom")
+    if a.layout == "knob":
+        ax = axes[0]
+        if not a.equal_slots:
+            ax.set_xlabel("Size (bp)", fontsize=6, labelpad=1.5)
+            ax.set_ylabel("Calls (log)", fontsize=6, labelpad=1.5)
+            ax.tick_params(axis="both", labelsize=5.5, length=2, pad=1.5)
+            if a.expected and not a.units_table:
+                fig.text(0.01, 0.99, "knob180", fontsize=6, fontweight="bold", va="top", ha="left")
+            elif not a.units_table:
+                ax.text(0.01, 0.97, "knob180", transform=ax.transAxes, fontsize=6, fontweight="bold", va="top")
+            if a.expected:
+                leg = ax.get_legend()
+                leg.remove()
+                ax.legend(handles=leg.legend_handles, labels=[t.get_text() for t in leg.get_texts()], ncol=2,
+                          frameon=False, fontsize=5, loc="lower right", bbox_to_anchor=(1.0, 1.0), handlelength=1.4,
+                          handletextpad=0.4, borderaxespad=0.1, labelspacing=0.25, columnspacing=0.8)
+            else:
+                ax.get_legend().set_bbox_to_anchor((1.0, 1.02))
+            for t in ax.get_legend().get_texts():
+                t.set_fontsize(5)
         if a.units_table:
             # bottom panel: SVs per knob180 repeat-unit equivalent (length / local unit length, rounded)
             import csv as _csv

@@ -1,90 +1,92 @@
-Manuscript text for figure knob180_indel_SV_sizes_with_expected_units.{png,pdf,svg}
-  (top = size distribution vs random; bottom = SVs per knob180 repeat-unit equivalent;
-   knob180_indel_SV_sizes_with_expected.* is the top panel alone)
-Scripts: plot_knob_size_expected.py   (Monte Carlo; defaults --shuffles 10000 --seed 20261130)
-             -> knob180_indel_SV_sizes_expected.tsv (coarse size bins) and .fine.tsv (bins used in the figure)
-         plot_knob_cen_size_exact.py --layout knob --expected knob180_indel_SV_sizes_expected.fine.tsv
-             --units-table permutation/j702_knob180_SV_breakpoints_ownanno_TABLE.tsv (bottom panel)
-             -> the figure; also writes knob180_indel_SV_sizes_with_expected.variants.tsv (the 53 knob180 calls)
-         both import CHROMS / read_vcf / validated_sv_keys from plot_j702_variant_ideogram.py
-Inputs : private_biallelic_indels.all_sizes.exactly_one_line.chr1-10.vcf.gz (DeepVariant private indels)
-         syri.after_tri_1_50.vcf.gz (SyRI SVs)
-         insertion_validation_with_cigar_with500kbfilteredvcfagainstj702.tsv,
-         deletion_validation_withcigar_for500kbfilteredvcfagainstj702.tsv (SV validation)
-         J702_flip.fa.mod.EDTA.TEanno.gff3 (EDTA annotation of J702; knob180 = 'Name=knob180')
-         <run-dir>/genome.txt and <run-dir>/<line>/excluded_gaps_badbins.bed (AGP gaps + SyRI 500 kb bad bins
-         per MA line; run-dir = permutation/perline_badbin_knob_allchr_genomewide_pieces1Mb_genic)
+Manuscript text for figure knob180_indel_SV_sizes_with_expected_units_equalbins.{png,pdf,svg}
+  (top = size distribution vs random, every size bin drawn as an equal-width slot with the same bar
+   width as the bottom panel; bottom = SVs per knob180 repeat-unit equivalent)
+Replaces knob180_indel_SV_sizes_with_expected_units.* (2026-12-01) and ..._binned.* (2026-12-02). Changes:
+  1. observed and expected counts use the same size bins; indels are now in 6 bins
+     (1, 2, 3-5, 6-10, 11-20, 21-50 bp), SVs in doubling bins (51-100 ... 3,201-6,400, >6,400 bp);
+  2. every bin is one equal-width slot on the x axis, and bars are as wide as the bottom-panel bars;
+  3. random placement is within each call's own chromosome (before: anywhere on chr1-10),
+     the same rule as the AGP enrichment chart and the active-TE gene-distance null.
+Scripts: plot_knob_size_expected.py  (Monte Carlo; defaults --shuffles 10000 --seed 20261130,
+             own-chromosome placement; --genome-wide gives the old behaviour)
+             -> knob/knob180_indel_SV_sizes_expected_samechrom.tsv / .fine.tsv / .eqbins.tsv / .log
+         plot_knob_cen_size_exact.py --layout knob
+             --expected knob/knob180_indel_SV_sizes_expected_samechrom.fine.tsv
+             --equal-slots knob/knob180_indel_SV_sizes_expected_samechrom.eqbins.tsv
+             --units-table permutation/j702_knob180_SV_breakpoints_ownanno_TABLE.tsv
+             --out knob/knob180_indel_SV_sizes_with_expected_units_equalbins
+Inputs : as before (DeepVariant private indels, validated SyRI SVs, J702 EDTA knob180 annotation,
+         per-line AGP gaps + SyRI 500 kb bad bins from
+         permutation/perline_badbin_knob_allchr_genomewide_pieces1Mb_genic/<line>/excluded_gaps_badbins.bed)
 =====================================================================================================
 
 METHODS
 Size distribution of indels and SVs in knob180 repeats, observed vs random
 
-We asked whether small indels and larger SVs occur in knob180 repeat arrays more or less often than
-expected from the amount of knob180 sequence, and at which sizes. Two call sets were used for the
+We tested whether small indels and larger SVs fall in knob180 repeat arrays more or less often than
+expected from the amount of knob180 sequence, and at which sizes. We used two call sets from the
 five MA lines: DeepVariant private indels of 1-50 bp (n = 4,854 calls, counted once per MA line
 carrying them) and validated SyRI SVs larger than 50 bp (n = 523). An SV was validated when its
-read-depth ratio was >= 0.70 and all junction and spanning-read checks passed. Calls with N in the
-REF or ALT allele were removed. knob180 regions were the EDTA annotations named knob180 in the J702
-assembly (chromosomes 1-10). Overlapping annotations were merged, giving 43,452 intervals covering
-57.6 Mb (2.63% of chromosomes 1-10). A call was counted as knob180 if its span overlapped a knob180
-interval. For an insertion the span is the insertion site; for a deletion it is the deleted bases.
+read-depth ratio was >= 0.70 and it passed all junction and spanning-read checks. Calls with N in
+the REF or ALT allele were removed. knob180 regions were the EDTA annotations named knob180 in the
+J702 assembly (chromosomes 1-10). After merging overlaps there were 43,452 intervals covering
+57.6 Mb (2.63% of chromosomes 1-10). A call counted as knob180 if its span overlapped a knob180
+interval. For an insertion the span is the insertion site. For a deletion it is the deleted bases.
 This gave 21 indels and 32 SVs in knob180.
 
 Expected counts came from 10,000 Monte Carlo placements. In each placement, every indel and SV of
-every MA line (all 5,377 calls, not just the knob180 ones) was moved to a uniformly random position
-on J702 chromosomes 1-10. Each call kept its MA line, type (insertion or deletion) and size. Random
-positions excluded that MA line's AGP gaps and SyRI 500 kb bad bins, and a moved deletion had to
-fit inside one allowed interval. Each random call was then scored with the same knob180 overlap
-rule. Observed and random knob180 calls were counted in size bins: one bin per base pair from 1 to
-50 bp, and doubling bins above 50 bp (51-100, 101-200, 201-400, 401-800, 801-1,600, 1,601-3,200 and
-3,201-6,400 bp). The expected count in each bin was the mean over the 10,000 placements. The 95%
-interval was the 2.5th-97.5th percentile. One-sided empirical p values were
-p_enrich = (1 + #{null >= obs}) / (N + 1) and p_deplete = (1 + #{null <= obs}) / (N + 1), with
-N = 10,000. The two-sided p value was min(1, 2 x min(p_enrich, p_deplete)). The same test was
-applied to all indels and to all SVs together. In the figure, bins that contain observed calls and
-have two-sided p < 0.05 are marked with an asterisk (the same rule as the gene-distance figure).
+every MA line (all 5,377 calls, not only the knob180 ones) was moved to a uniformly random position
+on its own J702 chromosome. Each call kept its MA line, chromosome, type (insertion or deletion) and
+size. Random positions excluded that MA line's AGP gaps and SyRI 500 kb bad bins, and a moved
+deletion had to fit inside one allowed interval. Each random call was scored with the same knob180
+overlap rule. Observed and random knob180 calls were counted in the same size bins: indels in six
+bins (1, 2, 3-5, 6-10, 11-20 and 21-50 bp) and SVs in doubling bins (51-100, 101-200, 201-400,
+401-800, 801-1,600, 1,601-3,200, 3,201-6,400 and >6,400 bp). The expected count in each bin was the mean over the
+10,000 placements, and the 95% interval was the 2.5th-97.5th percentile. One-sided empirical p
+values were p_enrich = (1 + #{null >= obs}) / (N + 1) and p_deplete = (1 + #{null <= obs}) / (N + 1),
+with N = 10,000. The two-sided p value was min(1, 2 x min(p_enrich, p_deplete)). The same test was
+applied to all indels together and to all SVs together. In the figure, an asterisk marks a bin
+that has observed calls and a two-sided p < 0.05 (the same rule as the gene-distance figure).
 Per-bin p values were not corrected for multiple testing.
 
 Repeat-unit equivalents of knob180 SVs (bottom panel). For each of the 32 knob180 SVs we took its
 length in knob180 repeat units from the breakpoint analysis (j702_knob180_SV_breakpoints_ownanno_
-TABLE.tsv, column Units). This is the SV length divided by the local knob180 unit length, which
-was 180 bp for most SVs (range 162-192 bp) and was measured from the knob180 copies flanking the
-SV (deletions on J702, insertions on the MA line's own assembly). Values were rounded to the
+TABLE.tsv, column Units). This is the SV length divided by the local knob180 unit length. The unit
+length was 180 bp for most SVs (range 162-192 bp) and was measured from the knob180 copies next to
+the SV (deletions on J702, insertions on the MA line's own assembly). Values were rounded to the
 nearest whole unit and counted separately for deletions and insertions. Analyses used Python 3
 (NumPy, Matplotlib).
 
 
 RESULTS
-Indels were strongly depleted in knob180. We saw 21 knob180 indels where 127.5 were expected
-(95% interval 106-149; 0.16-fold, p < 0.001). The 1 bp class had 20 observed vs 79.5 expected, and
-there were no 2 bp indels (34.1 expected) or 3-10 bp indels (9.5 expected); p < 0.001 for 1 bp and
-2 bp. Indels of 11-50 bp were rare both in the data (1) and in the random placements (4.4); the single
-observed 33 bp indel was nominally above expectation (0.02 expected, p = 0.049).
-In contrast, validated SVs were enriched in knob180 (32 observed vs 14.0 expected, 95% interval
-7-22; 2.3-fold, p < 0.001). All of the excess came from SVs of 401 bp to 6.4 kb: 27 observed vs 2.2
-expected (401-800 bp 5 vs 0.34; 801-1,600 bp 5 vs 0.43; 1,601-3,200 bp 14 vs 0.88, each p < 0.001;
-3,201-6,400 bp 3 vs 0.56, p = 0.04). SVs of 51-400 bp were not enriched (5 observed vs 10.7 expected),
-and no SV larger than 6.4 kb fell in knob180 (1.1 expected, p = 0.68). Most knob180 SVs therefore
-add or remove a few hundred base pairs to a few kilobases, i.e. about 1-22 knob180 repeat units
-(see the knob180 SV breakpoint analysis).
-In repeat units, the 32 SVs ranged from 1 to 22 units (median 9.3; deletions 1-22, insertions 1-18). Their
-sizes were spread over this range rather than concentrated at one size, and deletions and
-insertions had similar ranges (16 each).
+Indels were strongly depleted in knob180: 21 observed vs 119.8 expected (95% interval 100-141;
+0.18-fold, p < 0.001). The 1 bp class had 20 observed vs 77.3 expected (p < 0.001). There were no
+2 bp indels (30.3 expected, p < 0.001) and no 3-5 bp indels (7.2 expected, p = 0.002). Longer indels
+were rare both in the data and in the random placements: 6-10 bp 0 vs 1.5, 11-20 bp 0 vs 1.9 and
+21-50 bp 1 (a 33 bp indel) vs 1.6 (p >= 0.27).
+In contrast, validated SVs were enriched in knob180: 32 observed vs 14.7 expected (95% interval 8-22;
+2.2-fold, p < 0.001). All of the excess came from SVs of 401 bp to 6.4 kb: 27 observed vs 3.7
+expected (401-800 bp 5 vs 0.65, p < 0.001; 801-1,600 bp 5 vs 0.79, p = 0.002; 1,601-3,200 bp 14 vs
+1.61, p < 0.001; 3,201-6,400 bp 3 vs 0.64, p = 0.04). SVs of 51-400 bp were not enriched (5 observed
+vs 10.0 expected), and no SV larger than 6.4 kb fell in knob180 (1.0 expected, p = 0.68). Most
+knob180 SVs therefore add or remove a few hundred base pairs to a few kilobases, about 1-22 knob180
+repeat units.
+In repeat units, the 32 SVs ranged from 1 to 22 units (median 9.3; deletions 1-22, insertions 1-18).
+Their sizes were spread across this range rather than concentrated at one size, and deletions and
+insertions (16 each) had similar ranges.
+(Placing calls anywhere on chr1-10 instead of on their own chromosome gave nearly the same result:
+indels 21 vs 127.5 expected, SVs 32 vs 14.0, same significant SV bins.)
 
 
 FIGURE LEGEND
 Top: size distribution of private indels (blue, 1-50 bp) and validated SVs (orange, >50 bp) that
-overlap knob180 repeats in the five MA lines. Each bar is the number of calls of that exact size
-(log scale). The x axis is linear up to 50 bp (thin vertical line) and logarithmic above. The
-dashed line is the expected number from 10,000 random placements of all calls (same MA line, type
-and size) on chromosomes 1-10, outside assembly gaps and SyRI bad bins. Up to 50 bp the expected
-value is per base pair of size, so it can be compared bar by bar. Above 50 bp it is the expected
-number per doubling size bin (51-100, 101-200 ... 3,201-6,400 bp), because the expectation per
-single size is below 0.01; compare it with the total of the bars inside each bin. Expected values
-below 0.1 run along the bottom of the axis. Asterisks mark bins with observed calls whose
-two-sided empirical p < 0.05 vs random placement (per bin, uncorrected); above 50 bp the asterisk
-sits over the centre of the doubling bin it refers to. Depleted bins with no observed calls
-(e.g. 2 bp indels, 0 observed vs 34.1 expected, p < 0.001) are not marked.
-Bottom: the 32 knob180 SVs by length in knob180 repeat units (SV length / local knob180 unit
-length, rounded to the nearest unit). Dark orange, deletions (n = 16); light orange, insertions
-(n = 16).
+overlap knob180 repeats in the five MA lines (log y axis). Each size bin is one bar position of equal
+width: indels in six bins (1, 2, 3-5, 6-10, 11-20 and 21-50 bp) and SVs in doubling bins (51-100 bp
+to 3.2-6.4 kb, and >6.4 kb); the thin vertical line separates indels from SVs. The dashed line is the
+number expected in the same bins from 10,000 random placements of all calls on their own chromosome
+(same MA line, type and size), outside assembly gaps and SyRI bad bins, so each bar can be compared
+directly with the dashed line in its bin. Asterisks mark bins with observed calls and two-sided
+empirical p < 0.05 vs random placement (per bin, uncorrected). Depleted bins with no observed calls
+(2 bp indels, 0 observed vs 30.3 expected; 3-5 bp indels, 0 vs 7.2) are not marked.
+Bottom: the 32 knob180 SVs by length in knob180 repeat units (SV length / local knob180 unit length,
+rounded to the nearest unit). Dark orange, deletions (n = 16); light orange, insertions (n = 16).

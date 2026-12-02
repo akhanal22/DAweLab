@@ -1,6 +1,31 @@
 # knob180 indel and SV sizes: observed vs random expectation
 
-**Publication figure: `knob180_indel_SV_sizes_with_expected_units.{png,pdf,svg}`** (indels + SVs on top,
+**Publication figure (2026-12-02): `figures/knob180_indel_SV_sizes_with_expected_units_equalbins.{png,pdf,svg}`**
+- Top: knob180 indels and validated SVs vs the random expectation, observed and expected in the SAME size bins
+  (indels 1, 2, 3-5, 6-10, 11-20, 21-50 bp; SVs 51-100 ... 3.2-6.4 kb, >6.4 kb). Every bin is one equal-width
+  slot and the bars are as wide as the bottom-panel bars.
+- Bottom: SVs per knob180 repeat-unit equivalent.
+- Random placement is now on each call's OWN chromosome (same rule as the AGP enrichment chart and the
+  gene-distance null); `--genome-wide` gives the old anywhere-on-chr1-10 placement. Result nearly unchanged
+  (indels 21 vs 119.8 expected, SVs 32 vs 14.7).
+- Methods, results and legend: `METHODS_and_legend.txt`.
+
+```bash
+python plot_knob_size_expected.py --shuffles 10000 --seed 20261130 \
+    --run-dir permutation/perline_badbin_knob_allchr_genomewide_pieces1Mb_genic \
+    --out knob/knob180_indel_SV_sizes_expected_samechrom          # ~40 s; .tsv, .fine.tsv, .eqbins.tsv
+python plot_knob_cen_size_exact.py --layout knob \
+    --expected knob/knob180_indel_SV_sizes_expected_samechrom.fine.tsv \
+    --equal-slots knob/knob180_indel_SV_sizes_expected_samechrom.eqbins.tsv \
+    --units-table permutation/j702_knob180_SV_breakpoints_ownanno_TABLE.tsv \
+    --out knob/knob180_indel_SV_sizes_with_expected_units_equalbins
+```
+
+## Previous versions (2026-12-01, genome-wide placement, exact-size bars)
+The sections below describe the earlier figures (`knob180_indel_SV_sizes_with_expected_units.*`,
+`knob180_SV_size_units.*`). Their methods text is in git history / `METHODS_and_legend_SV_only.txt`.
+
+Earlier figure: `knob180_indel_SV_sizes_with_expected_units.{png,pdf,svg}` (indels + SVs on top,
 repeat units below; no heading, tight margins; command under "Run" below; text in `METHODS_and_legend.txt`).
 
 Alternative (validated SVs only): `knob180_SV_size_units.{png,pdf,svg}`, made by
@@ -39,7 +64,7 @@ Full methods, results and the figure legend are in `METHODS_and_legend.txt`.
 ```bash
 python plot_knob_size_expected.py --shuffles 10000 --seed 20261130 \
     --run-dir permutation/perline_badbin_knob_allchr_genomewide_pieces1Mb_genic \
-    --out knob/knob180_indel_SV_sizes_expected                       # ~20 s
+    --genome-wide --out knob/knob180_indel_SV_sizes_expected                  # ~20 s
 python plot_knob_cen_size_exact.py --layout knob \
     --expected knob/knob180_indel_SV_sizes_expected.fine.tsv \
     --units-table permutation/j702_knob180_SV_breakpoints_ownanno_TABLE.tsv \

@@ -7,7 +7,7 @@ Observed (same variant sets and rule as plot_knob_cen_size_exact.py --layout kno
   (insertion: its site; deletion: the deleted bases).
 Random expectation (Monte Carlo, --shuffles placements, seed --seed):
   every call (each line separately, size and type kept) is moved to a uniformly random
-  position on J702 chr1-10 outside that line's AGP gaps and SyRI 500 kb bad bins
+  position on ITS OWN J702 chromosome (default; --genome-wide = anywhere on chr1-10) outside that line's AGP gaps and SyRI 500 kb bad bins
   (excluded_gaps_badbins.bed of the 09 run); the moved span must stay inside one allowed
   interval. Random calls are scored with the same knob180 overlap rule.
   Per size bin: expected = mean, 95% interval = 2.5-97.5th percentiles,
@@ -36,6 +36,8 @@ NIND = 3                                                        # first 3 bins a
 # fine bins matching the exact-size figure (plot_knob_cen_size_exact.py --layout knob):
 # one bin per bp for 1-50, doubling bins above 50
 FINE = list(range(1, 51)) + [51, 101, 201, 401, 801, 1601, 3201, 6401, 10**9]
+# equal-slot bins (plot_knob_cen_size_exact.py --equal-slots): coarser indel bins + the same SV doubling bins
+EQ = [1, 2, 3, 6, 11, 21, 51, 101, 201, 401, 801, 1601, 3201, 6401, 10**9]
 
 
 def merge(iv):
@@ -59,7 +61,9 @@ def main():
     ap.add_argument("--run-dir", default="permutation/perline_badbin_knob_allchr_genomewide_pieces1Mb_genic")
     ap.add_argument("--shuffles", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=20261130)
-    ap.add_argument("--out", default="knob180_indel_SV_sizes_expected")
+    ap.add_argument("--out", default="knob180_indel_SV_sizes_expected_samechrom")
+    ap.add_argument("--genome-wide", action="store_true",
+                    help="place calls anywhere on chr1-10 (old behaviour); default = own chromosome only")
     a = ap.parse_args()
 
     clen = {}
@@ -105,17 +109,19 @@ def main():
         allowed[ln] = np.array(iv)
 
     # calls: (line, span_len, size, observed in knob)
-    calls = defaultdict(list)          # line -> list of (span_len, size)
+    calls = defaultdict(list)          # (line, chrom or 'all') -> list of (span_len, size)
     obs = np.zeros(len(LABELS), int)
     obs_f = np.zeros(len(FINE) - 1, int)
+    obs_q = np.zeros(len(EQ) - 1, int)
 
     def add(c, p, r, al, ln):
         n = len(al) - len(r)
         s, e = (p - 1, p) if n > 0 else (p, p + len(r) - 1)
-        calls[ln].append((e - s, abs(n)))
+        calls[(ln, "all" if a.genome_wide else c)].append((e - s, abs(n)))
         if in_knob(np.array([off[c] + s]), np.array([off[c] + e]))[0]:
             obs[np.searchsorted(EDGES, abs(n), side="right") - 1] += 1
             obs_f[np.searchsorted(FINE, abs(n), side="right") - 1] += 1
+            obs_q[np.searchsorted(EQ, abs(n), side="right") - 1] += 1
 
     _, ind = read_vcf(a.indels)
     for c, p, vid, r, al, smp in ind:
@@ -142,11 +148,16 @@ def main():
     rng = np.random.default_rng(a.seed)
     null = np.zeros((a.shuffles, len(LABELS)), int)
     null_f = np.zeros((a.shuffles, len(FINE) - 1), int)
-    for ln, rows in calls.items():
+    null_q = np.zeros((a.shuffles, len(EQ) - 1), int)
+    for (ln, ch), rows in calls.items():
         sp = np.array([x[0] for x in rows]); sz = np.array([x[1] for x in rows])
         b = np.searchsorted(EDGES, sz, side="right") - 1
         bf = np.searchsorted(FINE, sz, side="right") - 1
-        A = allowed[ln]; L = A[:, 1] - A[:, 0]; cum = np.concatenate([[0], np.cumsum(L)])
+        bq = np.searchsorted(EQ, sz, side="right") - 1
+        A = allowed[ln]
+        if ch != "all":                  # keep only this chromosome's allowed intervals
+            A = A[(A[:, 0] >= off[ch]) & (A[:, 1] <= off[ch] + clen[ch])]
+        L = A[:, 1] - A[:, 0]; cum = np.concatenate([[0], np.cumsum(L)])
         for i in range(a.shuffles):
             s = np.empty(len(sp), np.int64); todo = np.arange(len(sp))
             while len(todo):
@@ -158,6 +169,7 @@ def main():
             hit = in_knob(s, s + sp)
             null[i] += np.bincount(b[hit], minlength=len(LABELS))
             null_f[i] += np.bincount(bf[hit], minlength=len(FINE) - 1)
+            null_q[i] += np.bincount(bq[hit], minlength=len(EQ) - 1)
 
     def stats(o_, nl):
         pe = (1 + (nl >= o_).sum()) / (len(nl) + 1); pd = (1 + (nl <= o_).sum()) / (len(nl) + 1)
@@ -181,6 +193,12 @@ def main():
         for k in range(len(FINE) - 1):
             m, lo, hi, p = stats(obs_f[k], null_f[:, k])
             fh.write(f"{FINE[k]}\t{FINE[k + 1] - 1}\t{obs_f[k]}\t{m:.4f}\t{lo:g}\t{hi:g}\t{p:.4g}\n")
+
+    with open(f"{a.out}.eqbins.tsv", "w") as fh:
+        fh.write("size_lo_bp\tsize_hi_bp\tobserved\texpected_mean\texp_2.5pct\texp_97.5pct\tp_two_sided\n")
+        for k in range(len(EQ) - 1):
+            m, lo, hi, p = stats(obs_q[k], null_q[:, k])
+            fh.write(f"{EQ[k]}\t{EQ[k + 1] - 1}\t{obs_q[k]}\t{m:.4f}\t{lo:g}\t{hi:g}\t{p:.4g}\n")
 
     # ---- figure ----
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
