@@ -81,8 +81,10 @@ indels 21 vs 127.5 expected, SVs 32 vs 14.0, same significant SV bins.)
 FIGURE LEGEND
 Top: size distribution of private indels (blue, 1-50 bp) and validated SVs (orange, >50 bp) that
 overlap knob180 repeats in the five MA lines (log y axis). Each size bin is one bar position of equal
-width: indels in six bins (1, 2, 3-5, 6-10, 11-20 and 21-50 bp) and SVs in doubling bins (51-100 bp
-to 3.2-6.4 kb, and >6.4 kb); the thin vertical line separates indels from SVs. The dashed line is the
+width. Tick marks are bin edges: a bar counts calls longer than the tick on its left and up to the tick
+on its right (indel bins 1, 2, 3-5, 6-10, 11-20 and 21-50 bp; SV bins double in size, 51-100 bp to
+3.2-6.4 kb, and the last bar is >6.4 kb; above 50 bp every second edge is labelled). The thin vertical
+line at 50 bp separates indels from SVs. The dashed line is the
 number expected in the same bins from 10,000 random placements of all calls on their own chromosome
 (same MA line, type and size), outside assembly gaps and SyRI bad bins, so each bar can be compared
 directly with the dashed line in its bin. Asterisks mark bins with observed calls and two-sided

@@ -154,7 +154,7 @@ def main():
         R = ("knob180",)
         if a.units_table:
             fig, (ax0, axu) = plt.subplots(2, 1, figsize=(2.6, 3.3),
-                                           gridspec_kw={"height_ratios": [1.35, 1], "hspace": 0.62 if a.equal_slots else 0.42})
+                                           gridspec_kw={"height_ratios": [1.35, 1], "hspace": 0.45 if a.equal_slots else 0.42})
         else:
             fig, ax0 = plt.subplots(1, 1, figsize=(2.6, 1.85 if a.expected else 1.45))
         axes = [ax0]
@@ -254,7 +254,7 @@ def main():
         ob = np.array([int(r[2]) for r in eq]); ex = np.array([float(r[3]) for r in eq])
         pv = np.array([float(r[6]) for r in eq])
         nind = int((hi_ <= LIN).sum())
-        xs_ = np.array([k + (1 if k >= nind else 0) for k in range(len(eq))], float)   # 1-slot gap at 50 bp
+        xs_ = np.arange(len(eq), dtype=float)            # contiguous slots; bin k spans k-0.5 .. k+0.5
         span_top = xs_[-1] + 1.2 - (xs_[0] - 0.7)
         w_ = 0.8 * span_top / (umax_ + 1.2 - 0.3)        # same physical bar width as the bottom panel
         cols_ = [BLUE] * nind + [ORANGE] * (len(eq) - nind)
@@ -285,16 +285,22 @@ def main():
             if hi >= 1000:                               # 801-1600 -> 0.8–1.6k
                 return f"{(lo - 1) / 1000:g}–{hi / 1000:g}k"
             return f"{lo}–{hi}"
-        ax.set_xticks(xs_)
-        ax.set_xticklabels([lab_(l, h) for l, h in zip(lo_, hi_)], fontsize=5, rotation=45, ha="right",
-                           rotation_mode="anchor")
+        # ticks at bin EDGES, horizontal: a bar holds sizes > left tick and <= right tick
+        # (0|1|2|5|10|20|50|100|...|6.4k|  -> bars 1, 2, 3-5, 6-10, ..., 3.2-6.4k, >6.4k)
+        fk = lambda v: f"{v / 1000:g}k" if v >= 1000 else str(v)
+        edges = [0] + [int(h) for h in hi_[:-1]]
+        # all edges get a tick; above 50 bp only every other edge is labelled (50, 200, 800, 3.2k) so the
+        # labels do not touch; the bins in between are still doubling bins
+        show = [e <= LIN or e in (200, 800, 3200) for e in edges]
+        ax.set_xticks(np.r_[xs_ - 0.5])
+        ax.set_xticklabels([fk(e) if sh else "" for e, sh in zip(edges, show)], fontsize=5)
+        ax.tick_params(axis="x", length=2, pad=1.5)
         ax.set_xlim(xs_[0] - 0.7, xs_[0] - 0.7 + span_top)
         ax.grid(axis="y", color="#ebebeb", lw=0.5, zorder=0); ax.set_axisbelow(True)
         ax.spines[["top", "right"]].set_visible(False)
         ax.set_xlabel("Size (bp)", fontsize=6, labelpad=1.5)
         ax.set_ylabel("Calls (log)", fontsize=6, labelpad=1.5)
         ax.tick_params(axis="both", labelsize=5.5, length=2, pad=1.5)
-        ax.tick_params(axis="x", labelsize=5)
         ax.legend(handles=[Patch(color=BLUE, label=f"Indels (n = {len(sizes['knob180']['indel'])})"),
                            Patch(color=ORANGE, label=f"Validated SVs (n = {len(sizes['knob180']['sv'])})"),
                            Line2D([], [], color="#202020", lw=0.4, ls=(0, (3, 2)),
