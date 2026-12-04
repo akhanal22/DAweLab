@@ -1,10 +1,20 @@
 {
+  "breakpoint_tolerance_bp": 5,
   "intact_LTR_elements": 58489,
   "validated_deletions": 174,
   "deletions_overlapping_intact_LTR_elements": 22,
-  "candidate_pairs_by_tier": {
-    "paired_LTR_breakpoints": 6,
-    "within_100bp": 1
+  "overlap_categories": {
+    "partial": 11,
+    "solo_LTR": 7,
+    "whole_element_lost": 4
   },
-  "strict_unique_deletions": 6
+  "solo_LTR_deletions": 7,
+  "solo_LTR_exact_breakpoints": 6,
+  "solo_LTR_families": {
+    "CRM2": 3,
+    "egisu": 1,
+    "huck": 1,
+    "prem1": 1,
+    "wiwa": 1
+  }
 }
