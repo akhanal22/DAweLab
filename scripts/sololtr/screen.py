@@ -1,36 +1,49 @@
 #!/usr/bin/env python3
-"""Screen validated MA-line deletions (relative to J702) for solo-LTR formation.
+"""Find solo LTRs formed in the MA lines: deletions (relative to J702) that remove the internal
+region of an intact J702 LTR retrotransposon and leave one LTR behind.
 
-A deletion is called a solo LTR when it removes the internal region plus one LTR of an
-intact J702 LTR retrotransposon: its left cut falls inside (or within --tolerance bp of)
-the left LTR and its right cut inside (or within --tolerance bp of) the right LTR.
-Cuts anywhere inside the LTRs are accepted because the two LTRs of a young element are
-(nearly) identical, so the breakpoint position inside them is arbitrary; the default
-5 bp tolerance absorbs left-normalisation of the VCF deletion (e.g. DEL9700 is 1 bp off).
+Biology
+-------
+Recombination between the two LTRs of one element deletes the internal region and one LTR
+equivalent. Because the two LTRs are near-identical, the crossover can happen anywhere inside
+them: the product is a solo LTR built from the start of the left LTR and the end of the right
+LTR (e.g. 153 bp of left + 1,524 bp of right). Hence:
 
-Every deletion overlapping an intact LTR element is also classified and written to
-overlapping_deletions.tsv:
-  solo_LTR             internal + one LTR removed (the call above)
-  whole_element_lost   deletion covers the whole element (both LTRs) plus flanking DNA
-  partial              any other overlap (both cuts not in the two LTRs)
+  solo LTR  =  one deletion cut inside the LEFT LTR and the other inside the RIGHT LTR
+               (anywhere inside; +/- --tolerance bp for breakpoint placement / VCF left-alignment)
 
-Family names: each solo-LTR element is extracted from J702 and compared by blastn with
-the maizeTE library; the family with the highest summed bit score is reported.
-Requires BLAST+ on PATH (module load BLAST+/2.14.1-gompi-2023a); without it the family
-columns are left empty.
+The LTR sequence left behind (left part + right part) should equal about one LTR length; it is
+reported (ltr_left_behind_bp, ltr_length_difference_bp) as a check, not used as a filter.
+"Left" and "right" are genome orientation (J702 forward strand), not 5'/3' of the element.
 
-Inputs (defaults are the files used for the paper):
-  J702_flip.fa.mod.EDTA.intact.gff3                                       EDTA intact annotation
-  deletion_validation_withcigar_for500kbfilteredvcfagainstj702.tsv       deletion validation table
-  J702_flip.fa (+ .fai)                                                   J702 genome
-  maizeTE02052020                                                         maizeTE library (fasta)
-Validated deletion = length > 50 bp, J702 depth ratio >= 0.70, own_junction / j702_start /
-j702_end all PASS (174 deletions).
+Each cut of every deletion that overlaps an intact element is placed in one of five zones:
+  left_flank | left_LTR | internal | right_LTR | right_flank
+and the deletion is classified:
+  solo_LTR            left_LTR  -> right_LTR
+  whole_element_lost  left_flank -> right_flank (element removed inside a larger deletion)
+  partial             anything else (zones are given in the table)
 
-Usage:
+Inputs (defaults = file names in final_vcf/)
+-------------------------------------------
+  --gff        EDTA intact GFF3 for J702 (repeat_region + two long_terminal_repeat children)
+  --deletions  deletion validation table (sample, id, chrom, pos, end, length, j702_depth_ratio,
+               own_junction_pass, j702_start_pass, j702_end_pass)
+  --genome     J702 fasta with .fai           (only for family names)
+  --te-lib     maizeTE library fasta          (only for family names)
+Validated deletion: length > 50 bp, depth ratio >= 0.70, all three junction checks PASS.
+Family: blastn (e-value 1e-20) of the whole J702 element against --te-lib; the library entry with
+the largest summed bit score. Needs BLAST+ on PATH; otherwise the family columns are empty.
+
+Run (from final_vcf/)
+---------------------
   module load BLAST+/2.14.1-gompi-2023a
-  python3 screen.py --gff ... --deletions ... --genome ... --te-lib ... --outdir .
-Outputs (in --outdir): solo_LTR_candidates.tsv, overlapping_deletions.tsv, summary.json
+  python3 screen.py --te-lib ../sv_detection_modified/sololtr/EDTA/database/maizeTE02052020 --outdir sololtr
+
+Outputs (in --outdir)
+---------------------
+  solo_LTR_candidates.tsv     one row per solo LTR, with family and LTR pieces left behind
+  overlapping_deletions.tsv   every deletion x intact-element overlap, with cut zones and class
+  summary.json                counts
 """
 
 import argparse
@@ -38,167 +51,249 @@ import csv
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
-from collections import defaultdict
+from collections import Counter, defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 
-ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument("--gff", default="J702_flip.fa.mod.EDTA.intact.gff3")
-ap.add_argument("--deletions", default="deletion_validation_withcigar_for500kbfilteredvcfagainstj702.tsv")
-ap.add_argument("--genome", default="J702_flip.fa")
-ap.add_argument("--te-lib", default="maizeTE02052020")
-ap.add_argument("--outdir", default=".")
-ap.add_argument("--tolerance", type=int, default=5, help="max bp a cut may lie outside an LTR (default 5)")
-ap.add_argument("--min-length", type=int, default=50)
-ap.add_argument("--min-depth-ratio", type=float, default=0.70)
-args = ap.parse_args()
-OUTDIR = Path(args.outdir)
-OUTDIR.mkdir(parents=True, exist_ok=True)
 
-# ---------------------------------------------------------------- intact LTR elements
-# GFF3 1-based inclusive -> 0-based half-open
-parents, ltrs_by_parent = {}, defaultdict(list)
-with open(args.gff) as handle:
-    for line in handle:
-        if line.startswith("##FASTA"):
-            break
-        if line.startswith("#"):
-            continue
-        col = line.rstrip("\n").split("\t")
-        if len(col) != 9 or col[2] not in {"repeat_region", "long_terminal_repeat"}:
-            continue
-        attrs = dict(x.split("=", 1) for x in col[8].split(";") if "=" in x)
-        if col[2] == "repeat_region":
-            parents[attrs["ID"]] = attrs
-        else:
-            ltrs_by_parent[attrs["Parent"]].append((col[0], int(col[3]) - 1, int(col[4])))
+# --------------------------------------------------------------------------- data
+@dataclass
+class Element:
+    """Intact LTR element; 0-based half-open coordinates."""
+    id: str
+    chrom: str
+    l_start: int   # left LTR
+    l_end: int
+    r_start: int   # right LTR
+    r_end: int
+    classification: str
+    ltr_identity: str
 
-elements_by_chrom = defaultdict(list)
-for pid, ltrs in ltrs_by_parent.items():
-    if len(ltrs) != 2:
-        raise ValueError(f"{pid} has {len(ltrs)} LTRs, expected 2")
-    (chrom, a, b), (chrom2, c, d) = sorted(ltrs, key=lambda x: x[1])
-    if chrom != chrom2 or b > c:
-        raise ValueError(f"invalid LTR pair for {pid}")
-    elements_by_chrom[chrom].append((pid, a, b, c, d))
+    @property
+    def start(self):
+        return self.l_start
 
-# ---------------------------------------------------------------- deletions
-REQUIRED = ("own_junction_pass", "j702_start_pass", "j702_end_pass")
-validated, overlaps, solo = 0, [], []
-with open(args.deletions, newline="") as fh:
-    for row in csv.DictReader(fh, delimiter="\t"):
-        length, depth = int(row["length"]), float(row["j702_depth_ratio"])
-        if length <= args.min_length or not depth >= args.min_depth_ratio:
-            continue
-        if any(row[c] != "PASS" for c in REQUIRED):
-            continue
-        validated += 1
-        chrom, pos, end = row["chrom"], int(row["pos"]), int(row["end"])
-        # VCF POS is the anchor base: deleted bases are POS+1..END, i.e. 0-based cuts POS and END
-        if end - pos != length:
-            raise ValueError(f"{row['sample']} {row['id']}: END - POS != length")
-        for pid, a, b, c, d in elements_by_chrom[chrom]:
-            if not (pos < d and end > a):
+    @property
+    def end(self):
+        return self.r_end
+
+
+@dataclass
+class Deletion:
+    """Deleted J702 bases are [cut1, cut2) in 0-based half-open coordinates."""
+    sample: str
+    id: str
+    chrom: str
+    cut1: int
+    cut2: int
+    depth_ratio: float
+
+    @property
+    def length(self):
+        return self.cut2 - self.cut1
+
+
+# --------------------------------------------------------------------------- input
+def gff_attrs(field):
+    return dict(x.split("=", 1) for x in field.strip().split(";") if "=" in x)
+
+
+def read_elements(path):
+    """Intact LTR elements from the EDTA intact GFF3, grouped by chromosome."""
+    info, ltrs = {}, defaultdict(list)
+    with open(path) as fh:
+        for line in fh:
+            if line.startswith("##FASTA"):
+                break
+            if line.startswith("#"):
                 continue
-            left = max(a - pos, 0, pos - b)        # 0 when the cut is inside the left LTR
-            right = max(c - end, 0, end - d)       # 0 when the cut is inside the right LTR
-            if left <= args.tolerance and right <= args.tolerance:
-                category = "solo_LTR"
-            elif pos <= a and end >= d:
-                category = "whole_element_lost"
-            else:
-                category = "partial"
-            rec = dict(sample=row["sample"], id=row["id"], chrom=chrom, vcf_pos_1based=pos,
-                       deleted_start_1based=pos + 1, deleted_end_1based=end, deletion_length=length,
-                       element_id=pid, classification=parents[pid].get("classification", ""),
-                       element_start_1based=a + 1, element_end_1based=d, element_length=d - a,
-                       left_LTR_start_1based=a + 1, left_LTR_end_1based=b,
-                       right_LTR_start_1based=c + 1, right_LTR_end_1based=d,
-                       left_LTR_length=b - a, right_LTR_length=d - c,
-                       breakpoint_distance_left_bp=left, breakpoint_distance_right_bp=right,
-                       LTR_identity=parents[pid].get("ltr_identity", ""),
-                       remaining_element_bp=(d - a) - (min(end, d) - max(pos, a)),
-                       expected_solo_LTR_deletion_bp=(d - a) - (b - a),
-                       depth_ratio=round(depth, 3), category=category)
-            overlaps.append(rec)
-            if category == "solo_LTR":
-                solo.append(rec)
+            f = line.rstrip("\n").split("\t")
+            if len(f) != 9:
+                continue
+            at = gff_attrs(f[8])
+            if f[2] == "repeat_region":
+                info[at["ID"]] = at
+            elif f[2] == "long_terminal_repeat":
+                ltrs[at["Parent"]].append((f[0], int(f[3]) - 1, int(f[4])))
+    by_chrom = defaultdict(list)
+    for pid, pair in ltrs.items():
+        if len(pair) != 2:
+            sys.exit(f"{pid}: {len(pair)} LTRs, expected 2")
+        (c1, a, b), (c2, c, d) = sorted(pair, key=lambda x: x[1])
+        if c1 != c2 or b > c:
+            sys.exit(f"{pid}: invalid LTR pair")
+        at = info.get(pid, {})
+        by_chrom[c1].append(Element(pid, c1, a, b, c, d, at.get("classification", ""), at.get("ltr_identity", "")))
+    return by_chrom
 
 
-# ---------------------------------------------------------------- family names (blastn vs maizeTE)
-def read_fai(path):
-    return {f[0]: tuple(map(int, f[1:5])) for f in (l.split("\t") for l in open(path + ".fai"))}
+def read_deletions(path, min_len, min_depth):
+    """Validated deletions. VCF POS is the anchor base, so the 0-based cuts are POS and END."""
+    keep = []
+    with open(path, newline="") as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            length, depth = int(r["length"]), float(r["j702_depth_ratio"])
+            if length <= min_len or not depth >= min_depth:
+                continue
+            if any(r[k] != "PASS" for k in ("own_junction_pass", "j702_start_pass", "j702_end_pass")):
+                continue
+            pos, end = int(r["pos"]), int(r["end"])
+            if end - pos != length:
+                sys.exit(f"{r['sample']} {r['id']}: END - POS != length")
+            keep.append(Deletion(r["sample"], r["id"], r["chrom"], pos, end, depth))
+    return keep
 
 
-def fetch(fh, fai, name, start, end):  # 1-based inclusive
-    length, off, lb, lw = fai[name]
-    s0, e0 = start - 1, min(end, length)
-    a = off + (s0 // lb) * lw + s0 % lb
-    b = off + ((e0 - 1) // lb) * lw + (e0 - 1) % lb + 1
-    fh.seek(a)
-    return fh.read(b - a).replace(b"\n", b"").replace(b"\r", b"").decode()
+# --------------------------------------------------------------------------- geometry
+def zone(cut, e, tol):
+    """Where a cut (0-based boundary) falls in an element; LTR zones are widened by tol bp."""
+    if e.l_start - tol <= cut <= e.l_end + tol:
+        return "left_LTR"
+    if e.r_start - tol <= cut <= e.r_end + tol:
+        return "right_LTR"
+    if cut < e.l_start:
+        return "left_flank"
+    if cut > e.r_end:
+        return "right_flank"
+    return "internal"
 
 
-families = {}
-if solo and shutil.which("blastn") and Path(args.te_lib).exists():
-    fai = read_fai(args.genome)
-    with tempfile.TemporaryDirectory() as tmp, open(args.genome, "rb") as gfh:
+def classify(d, e, tol):
+    z1, z2 = zone(d.cut1, e, tol), zone(d.cut2, e, tol)
+    if z1 == "left_LTR" and z2 == "right_LTR":
+        cls = "solo_LTR"
+    elif z1 == "left_flank" and z2 == "right_flank":
+        cls = "whole_element_lost"
+    else:
+        cls = "partial"
+    clamp = lambda x, lo, hi: min(max(x, lo), hi)
+    left_kept = clamp(d.cut1, e.l_start, e.l_end) - e.l_start     # start of the left LTR that remains
+    right_kept = e.r_end - clamp(d.cut2, e.r_start, e.r_end)      # end of the right LTR that remains
+    ltr_len = ((e.l_end - e.l_start) + (e.r_end - e.r_start)) / 2
+    return dict(
+        sample=d.sample, id=d.id, chrom=d.chrom,
+        deleted_start_1based=d.cut1 + 1, deleted_end_1based=d.cut2, deletion_length=d.length,
+        element_id=e.id, classification=e.classification, LTR_identity=e.ltr_identity,
+        element_start_1based=e.start + 1, element_end_1based=e.end, element_length=e.end - e.start,
+        left_LTR_1based=f"{e.l_start + 1}-{e.l_end}", right_LTR_1based=f"{e.r_start + 1}-{e.r_end}",
+        left_LTR_length=e.l_end - e.l_start, right_LTR_length=e.r_end - e.r_start,
+        cut1_zone=z1, cut2_zone=z2,
+        cut1_offset_in_left_LTR=d.cut1 - e.l_start, cut2_offset_in_right_LTR=d.cut2 - e.r_start,
+        ltr_left_part_kept_bp=left_kept, ltr_right_part_kept_bp=right_kept,
+        ltr_left_behind_bp=left_kept + right_kept,
+        ltr_length_difference_bp=round(left_kept + right_kept - ltr_len),
+        depth_ratio=round(d.depth_ratio, 3), category=cls)
+
+
+# --------------------------------------------------------------------------- families
+class Fasta:
+    def __init__(self, path):
+        self.fh = open(path, "rb")
+        self.idx = {f[0]: tuple(map(int, f[1:5])) for f in (l.split("\t") for l in open(f"{path}.fai"))}
+
+    def fetch(self, name, start0, end0):
+        length, off, lb, lw = self.idx[name]
+        end0 = min(end0, length)
+        a = off + (start0 // lb) * lw + start0 % lb
+        b = off + ((end0 - 1) // lb) * lw + (end0 - 1) % lb + 1
+        self.fh.seek(a)
+        return self.fh.read(b - a).replace(b"\n", b"").replace(b"\r", b"").decode()
+
+
+def assign_families(elements, genome, te_lib):
+    """element_id -> (best library hit, second hit) by summed blastn bit score."""
+    if not elements:
+        return {}
+    if not shutil.which("blastn") or not Path(te_lib).exists() or not Path(genome).exists():
+        print("NOTE: blastn, --te-lib or --genome missing; family columns left empty "
+              "(module load BLAST+/2.14.1-gompi-2023a)", file=sys.stderr)
+        return {}
+    fa = Fasta(genome)
+    with tempfile.TemporaryDirectory() as tmp:
         q = Path(tmp) / "elements.fa"
-        with q.open("w") as out:
-            for r in {(r["element_id"], r["chrom"], r["element_start_1based"], r["element_end_1based"]) for r in solo}:
-                out.write(f">{r[0]}\n{fetch(gfh, fai, r[1], r[2], r[3])}\n")
-        res = subprocess.run(["blastn", "-query", str(q), "-subject", args.te_lib, "-evalue", "1e-20",
-                              "-outfmt", "6 qseqid sseqid pident length bitscore"],
+        q.write_text("".join(f">{e.id}\n{fa.fetch(e.chrom, e.start, e.end)}\n" for e in elements))
+        out = subprocess.run(["blastn", "-query", str(q), "-subject", te_lib, "-evalue", "1e-20",
+                              "-outfmt", "6 qseqid sseqid bitscore"],
                              check=True, capture_output=True, text=True).stdout
-    score = defaultdict(lambda: defaultdict(float))
-    for line in res.splitlines():
-        qid, sid, _, _, bits = line.split("\t")
+    score = defaultdict(Counter)
+    for line in out.splitlines():
+        qid, sid, bits = line.split("\t")
         score[qid][sid] += float(bits)
-    for qid, hits in score.items():
-        ranked = sorted(hits, key=hits.get, reverse=True)
-        families[qid] = (ranked[0], ranked[1] if len(ranked) > 1 else "")
-else:
-    print("NOTE: blastn not on PATH or --te-lib missing; family columns left empty "
-          "(module load BLAST+/2.14.1-gompi-2023a)")
+    return {qid: tuple((h + ["", ""])[:2]) for qid, s in score.items() for h in [[x for x, _ in s.most_common(2)]]}
 
-for r in solo:
-    best, second = families.get(r["element_id"], ("", ""))
-    r["family"] = best.split("_")[0] if best else ""          # e.g. CRM2, prem1, huck
-    r["maizeTE_superfamily"] = best.split("#")[1] if "#" in best else ""   # e.g. LTR/Gypsy, LTR/CRM
-    r["maizeTE_best_hit"], r["maizeTE_second_hit"] = best, second
 
-# ---------------------------------------------------------------- write
-SOLO_COLS = ["sample", "id", "chrom", "deleted_start_1based", "deleted_end_1based", "deletion_length",
-             "expected_solo_LTR_deletion_bp", "element_id", "classification", "family", "maizeTE_superfamily", "maizeTE_best_hit",
-             "maizeTE_second_hit", "element_start_1based", "element_end_1based", "element_length",
-             "left_LTR_start_1based", "left_LTR_end_1based", "right_LTR_start_1based", "right_LTR_end_1based",
-             "left_LTR_length", "right_LTR_length", "LTR_identity", "breakpoint_distance_left_bp",
-             "breakpoint_distance_right_bp", "remaining_element_bp", "depth_ratio"]
-OVL_COLS = [c for c in SOLO_COLS if c not in ("family", "maizeTE_superfamily", "maizeTE_best_hit", "maizeTE_second_hit")] + ["category"]
-key = lambda r: (r["chrom"], r["deleted_start_1based"])
-for name, rows, cols in (("solo_LTR_candidates.tsv", solo, SOLO_COLS),
-                         ("overlapping_deletions.tsv", overlaps, OVL_COLS)):
-    with (OUTDIR / name).open("w", newline="") as fh:
+# --------------------------------------------------------------------------- main
+def write_tsv(path, rows, cols):
+    with open(path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols, delimiter="\t", extrasaction="ignore")
         w.writeheader()
-        w.writerows(sorted(rows, key=key))
+        w.writerows(rows)
 
-cats = defaultdict(int)
-for r in overlaps:
-    cats[r["category"]] += 1
-summary = {
-    "breakpoint_tolerance_bp": args.tolerance,
-    "intact_LTR_elements": len(ltrs_by_parent),
-    "validated_deletions": validated,
-    "deletions_overlapping_intact_LTR_elements": len({(r["sample"], r["id"]) for r in overlaps}),
-    "overlap_categories": dict(sorted(cats.items())),
-    "solo_LTR_deletions": len({(r["sample"], r["id"]) for r in solo}),
-    "solo_LTR_exact_breakpoints": sum(r["breakpoint_distance_left_bp"] == 0 and r["breakpoint_distance_right_bp"] == 0 for r in solo),
-    "solo_LTR_families": {f: sum(r["family"] == f for r in solo) for f in sorted({r["family"] for r in solo})},
-}
-(OUTDIR / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-print(json.dumps(summary, indent=2))
-for r in sorted(solo, key=key):
-    print(f"{r['sample']:8s} {r['id']:9s} {r['chrom']}:{r['deleted_start_1based']:,}-{r['deleted_end_1based']:,} "
-          f"{r['deletion_length']} bp  {r['classification']:12s} {r['family']:6s} "
-          f"cut offsets {r['breakpoint_distance_left_bp']}/{r['breakpoint_distance_right_bp']}")
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--gff", default="J702_flip.fa.mod.EDTA.intact.gff3")
+    ap.add_argument("--deletions", default="deletion_validation_withcigar_for500kbfilteredvcfagainstj702.tsv")
+    ap.add_argument("--genome", default="J702_flip.fa")
+    ap.add_argument("--te-lib", default="maizeTE02052020")
+    ap.add_argument("--outdir", default=".")
+    ap.add_argument("--tolerance", type=int, default=5,
+                    help="bp a cut may lie outside an LTR and still count as in it (default 5)")
+    ap.add_argument("--min-length", type=int, default=50)
+    ap.add_argument("--min-depth-ratio", type=float, default=0.70)
+    a = ap.parse_args()
+    out = Path(a.outdir)
+    out.mkdir(parents=True, exist_ok=True)
+
+    elements = read_elements(a.gff)
+    deletions = read_deletions(a.deletions, a.min_length, a.min_depth_ratio)
+
+    rows = [classify(d, e, a.tolerance)
+            for d in deletions for e in elements.get(d.chrom, [])
+            if d.cut1 < e.end and d.cut2 > e.start]
+    rows.sort(key=lambda r: (r["chrom"], r["deleted_start_1based"]))
+    solo = [r for r in rows if r["category"] == "solo_LTR"]
+
+    solo_elements = {r["element_id"]: e for r in solo for e in elements[r["chrom"]] if e.id == r["element_id"]}
+    fams = assign_families(list(solo_elements.values()), a.genome, a.te_lib)
+    for r in solo:
+        best, second = fams.get(r["element_id"], ("", ""))
+        r["family"] = best.split("_")[0] if best else ""                # e.g. CRM2, prem1, huck
+        r["superfamily"] = best.split("#", 1)[1] if "#" in best else ""  # e.g. LTR/Gypsy
+        r["maizeTE_best_hit"], r["maizeTE_second_hit"] = best, second
+
+    base = ["sample", "id", "chrom", "deleted_start_1based", "deleted_end_1based", "deletion_length",
+            "element_id", "classification"]
+    geom = ["element_start_1based", "element_end_1based", "element_length", "left_LTR_1based",
+            "right_LTR_1based", "left_LTR_length", "right_LTR_length", "LTR_identity", "cut1_zone",
+            "cut2_zone", "cut1_offset_in_left_LTR", "cut2_offset_in_right_LTR"]
+    kept = ["ltr_left_part_kept_bp", "ltr_right_part_kept_bp", "ltr_left_behind_bp", "ltr_length_difference_bp"]
+    write_tsv(out / "solo_LTR_candidates.tsv", solo,
+              base + ["family", "superfamily", "maizeTE_best_hit", "maizeTE_second_hit"] + geom + kept + ["depth_ratio"])
+    write_tsv(out / "overlapping_deletions.tsv", rows, base + geom + ["depth_ratio", "category"])
+
+    summary = {
+        "breakpoint_tolerance_bp": a.tolerance,
+        "intact_LTR_elements": sum(map(len, elements.values())),
+        "validated_deletions": len(deletions),
+        "deletions_overlapping_intact_LTR_elements": len({(r["sample"], r["id"]) for r in rows}),
+        "overlap_categories": dict(sorted(Counter(r["category"] for r in rows).items())),
+        "solo_LTR_deletions": len({(r["sample"], r["id"]) for r in solo}),
+        "solo_LTR_cuts_inside_both_LTRs": sum(r["ltr_left_part_kept_bp"] > 0 and r["ltr_right_part_kept_bp"] > 0 for r in solo),
+        "solo_LTR_per_line": dict(sorted(Counter(r["sample"] for r in solo).items())),
+        "solo_LTR_families": dict(sorted(Counter(r["family"] for r in solo).items())),
+    }
+    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps(summary, indent=2))
+    print(f"\n{'line':8s} {'SV':9s} {'J702 deletion':32s} {'bp':>6s}  {'family':7s} LTR left behind (left + right part)")
+    for r in solo:
+        loc = f"{r['chrom'].replace('_RagTag', '')}:{r['deleted_start_1based']:,}-{r['deleted_end_1based']:,}"
+        print(f"{r['sample']:8s} {r['id']:9s} {loc:32s} {r['deletion_length']:6d}  {r['family']:7s} "
+              f"{r['ltr_left_behind_bp']} = {r['ltr_left_part_kept_bp']} + {r['ltr_right_part_kept_bp']} "
+              f"(LTR {r['left_LTR_length']}/{r['right_LTR_length']})")
+
+
+if __name__ == "__main__":
+    main()

@@ -9,7 +9,14 @@
     "whole_element_lost": 4
   },
   "solo_LTR_deletions": 7,
-  "solo_LTR_exact_breakpoints": 6,
+  "solo_LTR_cuts_inside_both_LTRs": 3,
+  "solo_LTR_per_line": {
+    "B73D1": 2,
+    "B73D10": 2,
+    "B73D2": 1,
+    "B73D4": 1,
+    "B73D7c1": 1
+  },
   "solo_LTR_families": {
     "CRM2": 3,
     "egisu": 1,
