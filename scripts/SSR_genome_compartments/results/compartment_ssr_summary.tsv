@@ -1,0 +1,7 @@
+compartment	Mb	SSR_strict_bp	SSR_strict_pct_bp	SSR_relaxed_bp	SSR_relaxed_pct_bp	SSR_strict_loci_per_Mb	indels	indels_in_SSR_strict	pct_indels_in_SSR_strict	indels_per_Mb_in_SSR_strict	indels_per_Mb_outside_SSR_strict	SSR_rate_ratio_strict	binom_p_vs_bp_strict	indels_in_SSR_relaxed	pct_indels_in_SSR_relaxed	indels_per_Mb_in_SSR_relaxed	indels_per_Mb_outside_SSR_relaxed	SSR_rate_ratio_relaxed	binom_p_vs_bp_relaxed
+CDS	43.27	1.086e+05	0.2511	1.028e+06	2.376	145.1	29	5	17.24	46.02	0.5561	82.77	1.127e-08	10	34.48	9.725	0.4498	21.62	7.606e-10
+5' UTR	8.935	7.229e+04	0.8091	3.986e+05	4.461	488	38	24	63.16	332	1.58	210.2	5.366e-41	32	84.21	80.29	0.7029	114.2	1.28e-37
+3' UTR	11.88	5.743e+04	0.4834	3.021e+05	2.542	332.9	40	23	57.5	400.5	1.438	278.5	4.503e-43	33	82.5	109.3	0.6046	180.7	3.696e-46
+UTR (5'+3')	20.82	1.297e+05	0.6232	7.006e+05	3.366	399.5	78	47	60.26	362.3	1.499	241.8	9.812e-83	65	83.33	92.77	0.6463	143.5	2.599e-82
+Intron	108.9	3.484e+05	0.3199	1.918e+06	1.761	181.7	247	179	72.47	513.8	0.6263	820.3	0	208	84.21	108.4	0.3645	297.5	2.812e-320
+Intergenic	2019	3.279e+06	0.1624	2.74e+07	1.357	87.64	4493	2981	66.35	909	0.7501	1212	0	3634	80.88	132.6	0.4313	307.5	0

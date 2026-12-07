@@ -1,0 +1,9 @@
+SSR	compare	pct_SSRbp_A	pct_SSRbp_B	pct_indels_in_SSR_A	pct_indels_in_SSR_B	fisher_OR	fisher_p	inSSR_rate_per_Mb_A	inSSR_rate_per_Mb_B	inSSR_rate_ratio	inSSR_rate_p
+strict	UTR (5'+3') vs CDS	0.6232	0.2511	60.26	17.24	7.277	7.386e-05	362.3	46.02	7.872	2.873e-08
+strict	UTR (5'+3') vs Intron	0.6232	0.3199	60.26	72.47	0.576	0.04834	362.3	513.8	0.7052	0.03587
+strict	UTR (5'+3') vs Intergenic	0.6232	0.1624	60.26	66.35	0.769	0.2775	362.3	909	0.3986	4.874e-13
+strict	5' UTR vs 3' UTR	0.8091	0.4834	63.16	57.5	1.267	0.6494	332	400.5	0.829	0.5585
+relaxed	UTR (5'+3') vs CDS	3.366	2.376	83.33	34.48	9.5	2.601e-06	92.77	9.725	9.54	1.741e-16
+relaxed	UTR (5'+3') vs Intron	3.366	1.761	83.33	84.21	0.9375	0.8602	92.77	108.4	0.8555	0.305
+relaxed	UTR (5'+3') vs Intergenic	3.366	1.357	83.33	80.88	1.182	0.6645	92.77	132.6	0.6995	0.003105
+relaxed	5' UTR vs 3' UTR	4.461	2.542	84.21	82.5	1.131	1	80.29	109.3	0.7349	0.2135
