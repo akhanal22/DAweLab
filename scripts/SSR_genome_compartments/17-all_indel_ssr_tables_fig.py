@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
-"""Tables + distribution figure for the genome-wide SSR result (66% of 1-50 bp DeepVariant private indels in strict SSRs).
+"""Tables + distribution figure for the genome-wide SSR result (1-50 bp DeepVariant private indels in SSRs).
+Run: module load matplotlib/3.9.2-gfbf-2024a; python3 17-all_indel_ssr_tables_fig.py [--ssr relaxed|strict]  (default relaxed)
 
 Input : ALL_indels_SSR.tsv (written by 14-utr_indel_ssr.py; one row per 1-50 bp indel)
 Output: ALL_indels_SSR_tables.tsv  (several labelled tables)
         ALL_indels_SSR_distribution.pdf/.png (4-panel figure)
-SSR = strict MISA-style perfect repeat (mono >=10, di >=6, tri-hexa >=5 copies) in the J702 reference.
+        (--ssr relaxed, the default, adds suffix _relaxed to both outputs)
+SSR (strict)  = MISA-style perfect repeat (mono >=10, di >=6, tri-hexa >=5 copies) in the J702 reference.
+SSR (relaxed) = perfect repeat, mono >=6, di-hexa >=3 copies, and >=8 bp total (strict is a subset).
+Panel D: SSR content (% of compartment bp) per non-overlapping compartment CDS > UTR (5'+3' combined) > intron > intergenic,
+AGP gaps removed = panel A of compartments/compartment_ssr (values from compartments/compartment_ssr_summary.tsv, 16b).
 Motifs are collapsed to a canonical class: the alphabetically smallest rotation of the motif or of its reverse complement
 (e.g. A = A/T, AG = AG/CT/GA/TC).
 """
-import csv, os
+import argparse, csv, os
 from collections import Counter, defaultdict
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
+ap = argparse.ArgumentParser(); ap.add_argument('--ssr', choices=['strict', 'relaxed'], default='relaxed')
+args = ap.parse_args()
+IN_COL, MOT_COL, UM_COL = (('ssr_strict', 'strict_motif', 'strict_unit_match') if args.ssr == 'strict'
+                           else ('str_relaxed', 'relaxed_motif', 'relaxed_unit_match'))
+SUF = '' if args.ssr == 'strict' else '_relaxed'
 OUT = os.path.dirname(os.path.abspath(__file__))
+FA = '/scratch/ak18787/B73_project/final_vcf/J702_flip.fa'
 rows = list(csv.DictReader(open(f'{OUT}/ALL_indels_SSR.tsv'), delimiter='\t'))
-for r in rows: r['size'] = int(r['size']); r['in'] = r['ssr_strict'] == 'yes'
+for r in rows: r['size'] = int(r['size']); r['in'] = r[IN_COL] == 'yes'; r['mot'] = r[MOT_COL]; r['um'] = r[UM_COL]
 N = len(rows); S = [r for r in rows if r['in']]; NS = len(S)
 LINES = ['B73D1', 'B73D2', 'B73D4', 'B73D7c', 'B73D10']
 CLASS = {1: 'Mono', 2: 'Di', 3: 'Tri', 4: 'Tetra', 5: 'Penta', 6: 'Hexa'}
@@ -27,7 +38,7 @@ def canon(m):
 def canon_label(m):
     rc = m.translate(comp)[::-1]
     return m if m == rc else f'{m}/{rc}'
-for r in S: r['cls'] = CLASS[int(r['strict_motif_len'])]; r['canon'] = canon(r['strict_motif'])
+for r in S: r['cls'] = CLASS[len(r['mot'])]; r['canon'] = canon(r['mot'])
 def pct(a, b): return f'{100*a/b:.1f}' if b else 'NA'
 def sbin(s): return str(s) if s <= 5 else ('6-10' if s <= 10 else ('11-20' if s <= 20 else '21-50'))
 SBINS = ['1', '2', '3', '4', '5', '6-10', '11-20', '21-50']
@@ -37,9 +48,9 @@ T = []  # (title, header, rows)
 t = []
 for name, sub in [('All', rows), ('DEL', [r for r in rows if r['type'] == 'DEL']), ('INS', [r for r in rows if r['type'] == 'INS'])]:
     k = sum(r['in'] for r in sub)
-    um = sum(r['in'] and r['strict_unit_match'] == 'yes' for r in sub)
+    um = sum(r['in'] and r['um'] == 'yes' for r in sub)
     t.append([name, len(sub), k, pct(k, len(sub)), um, pct(um, len(sub)), len(sub) - k])
-T.append(('Table 1. 1-50 bp indels in strict SSRs', ['set', 'indels', 'in_SSR', 'pct_in_SSR', 'in_SSR_unit_match', 'pct_unit_match', 'not_in_SSR'], t))
+T.append((f'Table 1. 1-50 bp indels in {args.ssr} SSRs', ['set', 'indels', 'in_SSR', 'pct_in_SSR', 'in_SSR_unit_match', 'pct_unit_match', 'not_in_SSR'], t))
 # 2 by line
 t = []
 for ln in LINES:
@@ -71,12 +82,12 @@ t = []
 for c in CLASS.values():
     sub = [r for r in S if r['cls'] == c]
     if not sub: continue
-    one = sum(r['size'] == len(r['strict_motif']) for r in sub)
-    um = sum(r['strict_unit_match'] == 'yes' for r in sub)
+    one = sum(r['size'] == len(r['mot']) for r in sub)
+    um = sum(r['um'] == 'yes' for r in sub)
     t.append([c, len(sub), one, pct(one, len(sub)), um, pct(um, len(sub))])
 T.append(('Table 6. SSR indels: indel = one repeat unit / whole repeat units', ['motif_class', 'indels', 'one_unit', 'pct_one_unit', 'whole_units', 'pct_whole_units'], t))
 
-with open(f'{OUT}/ALL_indels_SSR_tables.tsv', 'w') as o:
+with open(f'{OUT}/ALL_indels_SSR_tables{SUF}.tsv', 'w') as o:
     for title, h, tr in T:
         o.write(f'# {title}\n' + '\t'.join(h) + '\n' + ''.join('\t'.join(map(str, x)) + '\n' for x in tr) + '\n')
 for title, h, tr in T:
@@ -130,20 +141,21 @@ axC.set_xlabel('SSR indels'); axC.set_xlim(0, max(a + b for a, b in zip(dd, ii))
 axC.legend(frameon=False, fontsize=8, loc='lower right')
 axC.set_title('C  Top 12 SSR motifs (canonical)', loc='left', fontsize=9.5, color=TXT)
 
-# D: motif class share
-cls = [c for c in CLASS.values() if any(r['cls'] == c for r in S)]
-cd = [sum(r['cls'] == c and r['type'] == 'DEL' for r in S) for c in cls]
-ci = [sum(r['cls'] == c and r['type'] == 'INS' for r in S) for c in cls]
-x = range(len(cls))
-axD.bar(x, cd, 0.7, color=C_DEL, label='Deletion', lw=0)
-axD.bar(x, ci, 0.7, bottom=cd, color=C_INS, label='Insertion', lw=0)
-for xi, (a, b) in enumerate(zip(cd, ci)):
-    axD.text(xi, a + b + 25, pl(a+b), ha='center', fontsize=7, color=TXT)
-axD.set_xticks(list(x)); axD.set_xticklabels(cls, fontsize=7.5); axD.set_ylabel('SSR indels')
-axD.set_ylim(0, max(a + b for a, b in zip(cd, ci)) * 1.12)
-axD.legend(frameon=False, fontsize=8)
-axD.set_title('D  SSR motif class', loc='left', fontsize=9.5, color=TXT)
+# D: SSR content per compartment, same as panel A of compartments/compartment_ssr (16b summary), for the chosen SSR set
+summ = {l.split('\t')[0]: l.rstrip('\n').split('\t') for l in open(f'{OUT}/compartments/compartment_ssr_summary.tsv')}
+hd = summ.pop('compartment'); ci_ = hd.index(f'SSR_{args.ssr}_pct_bp')
+COMP = ['CDS', "UTR (5'+3')", 'Intron', 'Intergenic']
+vals = [float(summ[c][ci_]) for c in COMP]
+COMP = [c.replace(" (5'+3')", '') for c in COMP]
+axD.bar(range(len(COMP)), vals, 0.6, color=[C_IN if 'UTR' in c else '#9b9b9b' for c in COMP], lw=0)
+for xi, v in enumerate(vals):
+    axD.text(xi, v, f'{v:.2f}', ha='center', va='bottom', fontsize=7, color=TXT)
+axD.set_xticks(range(len(COMP))); axD.set_xticklabels(COMP, fontsize=7.5, rotation=35, ha='right')
+axD.set_ylabel('SSR (% of compartment bp)'); axD.set_ylim(0, max(vals) * 1.1)
+axD.grid(axis='y', color='#e6e6e6', lw=0.6); axD.set_axisbelow(True)
+axD.set_title('D  SSR content', loc='left', fontsize=9.5, color=TXT)
+print('SSR content (% of compartment bp,', args.ssr + '):', dict(zip(COMP, vals)))
 
 for ext in ('pdf', 'png'):
-    fig.savefig(f'{OUT}/ALL_indels_SSR_distribution.{ext}', dpi=300, bbox_inches='tight')
-print('wrote ALL_indels_SSR_tables.tsv, ALL_indels_SSR_distribution.pdf/.png')
+    fig.savefig(f'{OUT}/ALL_indels_SSR_distribution{SUF}.{ext}', dpi=300, bbox_inches='tight')
+print(f'wrote ALL_indels_SSR_tables{SUF}.tsv, ALL_indels_SSR_distribution{SUF}.pdf/.png')

@@ -1,0 +1,18 @@
+Figure X. Most small indels arise in simple sequence repeats, and UTRs are the most SSR-rich genome compartment.
+
+All 4,854 private 1-50 bp DeepVariant indels from five B73-derived lines were tested for overlap with perfect
+simple sequence repeats (SSRs) in the J702 reference. SSRs were defined as mononucleotide runs of at least 6 copies
+or 2-6 bp motifs of at least 3 copies, with a minimum run length of 8 bp. An indel was counted as an SSR indel if it
+touched an SSR run. In total, 3,925 indels (81%) fell in SSRs.
+(A) Size distribution of indels in SSRs (blue, n = 3,925) and not in SSRs (grey, n = 929), on a log scale. SSR
+indels are mostly 1-4 bp. Most indels of 11-50 bp lie outside SSRs.
+(B) Percentage of indels in SSRs by size bin. The number of indels in each bin (n) is shown below the axis. The
+dashed line marks the overall rate (81%). The highest rate is at 2 bp (97%). It falls with size, to 3% for 21-50 bp.
+(C) The 12 most frequent SSR motifs, with each motif merged with its reverse complement and rotations, split into
+deletions (blue) and insertions (orange). Labels give counts and percentage of SSR indels. C/G homopolymers make up
+64% of SSR indels (2,511), and 87% of those are deletions. A/T homopolymers (14%) are also mostly deletions (94%).
+AT dinucleotides (14%) are the only major motif with more insertions than deletions (300 insertions vs 231 deletions).
+(D) SSR content of each genome compartment, shown as the percentage of the compartment's base pairs that lie in SSRs.
+Compartments do not overlap; each base is assigned to the first that applies, in the order CDS, UTR (5' and 3'
+combined), intron, intergenic. Assembly gaps are excluded. UTRs are the most SSR-rich compartment (3.37% of bases),
+followed by CDS (2.38%), introns (1.76%) and intergenic regions (1.36%).
