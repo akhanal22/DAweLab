@@ -1,0 +1,8 @@
+MA_line	chrom	pos_J702	SyRI_id	type	size_bp	maizeTE_family	maizeTE_class	repeat_type	fraction_covered	best_identity_pct	repeat_units	interpretation
+B73D1	chr1	138280064	DEL1573	DEL	161	CentC	Cent/CentC	CentC satellite	0.57	92.3	0.6	CentC array contraction (~1 monomers)
+B73D1	chr3	86394528	DEL9700	DEL	6642	CRM2	LTR/CRM	LTR retrotransposon	1.00	99.0	1 element	solo-LTR formation: 6642 = 7572 element - 930 LTR
+B73D1	chr3	87435600	DEL9706	DEL	6640	CRM2	LTR/CRM	LTR retrotransposon	1.00	98.9	1 element	solo-LTR formation: 6640 = 7570 element - 930 LTR
+B73D10	chr6	61922516	INS23320	INS	1079	CentC	Cent/CentC	CentC satellite	0.97	97.4	6.7	CentC array expansion (~7 monomers)
+B73D7c1	chr6	62397044	DEL17677	DEL	2322	CentC	Cent/CentC	CentC satellite	0.99	97.4	14.8	CentC array contraction (~15 monomers)
+B73D2	chr7	56817133	INS20082	INS	1551	CentC	Cent/CentC	CentC satellite	0.90	97.4	9.0	CentC array expansion (~9 monomers)
+B73D2	chr9	62189971	INS24583	INS	341	none	unknown	unknown	0.00	0.0		insertion of unknown origin

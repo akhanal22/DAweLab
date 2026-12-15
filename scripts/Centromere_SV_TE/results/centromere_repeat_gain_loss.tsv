@@ -1,0 +1,5 @@
+repeat_type	n_gain_INS	bp_gained	units_gained	n_loss_DEL	bp_lost	units_lost	net_bp	unit
+CentC satellite	2	2630	15.7	2	2483	15.4	+147	CentC monomers (156 bp)
+LTR retrotransposon	0	0	0.0	2	13282	2.0	-13282	whole elements -> solo LTR
+unknown	1	341	0.0	0	0	0.0	+341	
+all	3	2971		4	15765		-12794	

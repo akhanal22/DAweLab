@@ -1,0 +1,37 @@
+MA_line	chrom	pos_J702	Mb_from_cen_start	class	SyRI_id	type	size_bp	change	TE/repeat_at_site (J702 EDTA)	tandem_dup_of_adjacent
+B73D1	chr1	138280064	0.46	SV (validated)	DEL1573	DEL	161	DEL 161 bp	CentC satellite	no
+B73D1	chr3	86394528	0.04	SV (validated)	DEL9700	DEL	6642	DEL 6642 bp	Copia LTR (opie); Gypsy LTR	no
+B73D1	chr3	87435600	1.09	SV (validated)	DEL9706	DEL	6640	DEL 6640 bp	Gypsy LTR	no
+B73D10	chr6	61922516	0.88	SV (validated)	INS23320	INS	1079	INS 1079 bp	CentC satellite	yes (1.0)
+B73D7c1	chr6	62397044	1.35	SV (validated)	DEL17677	DEL	2322	DEL 2322 bp	CentC satellite	no
+B73D2	chr7	56817133	0.63	SV (validated)	INS20082	INS	1551	INS 1551 bp	CentC satellite	yes (1.0)
+B73D2	chr9	62189971	0.62	SV (validated)	INS24583	INS	341	INS 341 bp	LTR (unclassified)	no
+B73D2	chr1	137999712	0.18	indel (1-50 bp)	.	DEL	1	-T	Gypsy LTR	n/a
+B73D1	chr1	138195955	0.37	indel (1-50 bp)	.	INS	3	+CAA	Gypsy LTR	n/a
+B73D1	chr1	138204762	0.38	indel (1-50 bp)	.	DEL	1	-A	Gypsy LTR	n/a
+B73D10	chr1	138694029	0.87	indel (1-50 bp)	.	DEL	1	-G	Gypsy LTR	n/a
+B73D4	chr1	138959900	1.14	indel (1-50 bp)	.	DEL	1	-T	Gypsy LTR	n/a
+B73D2	chr2	97004355	0.94	indel (1-50 bp)	.	INS	1	+G	Gypsy LTR (cinful)	n/a
+B73D1	chr3	86376800	0.03	indel (1-50 bp)	.	DEL	1	-T	Gypsy LTR	n/a
+B73D10	chr3	86469502	0.12	indel (1-50 bp)	.	DEL	1	-C	CentC satellite	n/a
+B73D1	chr3	86483626	0.13	indel (1-50 bp)	.	DEL	1	-T	Gypsy LTR	n/a
+B73D2	chr3	86711583	0.36	indel (1-50 bp)	.	DEL	1	-A	Gypsy LTR	n/a
+B73D7c	chr3	88138338	1.79	indel (1-50 bp)	.	DEL	1	-T	Gypsy LTR	n/a
+B73D2	chr4	109520806	0.50	indel (1-50 bp)	.	DEL	5	-TGTAC	Gypsy LTR (gyma)	n/a
+B73D7c	chr4	109838911	0.82	indel (1-50 bp)	.	DEL	1	-A	Gypsy LTR	n/a
+B73D2	chr4	109976916	0.96	indel (1-50 bp)	.	DEL	7	-TGGCTAC	Gypsy LTR (cinful)	n/a
+B73D1	chr4	110375375	1.36	indel (1-50 bp)	.	INS	2	+TA	Gypsy LTR (gyma)	n/a
+B73D4	chr5	105392066	0.90	indel (1-50 bp)	.	DEL	1	-T	Gypsy LTR	n/a
+B73D4	chr6	61071260	0.03	indel (1-50 bp)	.	DEL	9	-TACTTGTTC	Gypsy LTR	n/a
+B73D7c	chr6	61647441	0.60	indel (1-50 bp)	.	DEL	1	-A	CentC satellite	n/a
+B73D1	chr6	61729200	0.68	indel (1-50 bp)	.	DEL	1	-T	Gypsy LTR	n/a
+B73D10	chr6	61790152	0.75	indel (1-50 bp)	.	DEL	1	-A	Gypsy LTR	n/a
+B73D1	chr7	56898940	0.71	indel (1-50 bp)	.	DEL	1	-T	Gypsy LTR	n/a
+B73D2	chr8	51060275	0.50	indel (1-50 bp)	.	DEL	1	-C	Gypsy LTR (grande)	n/a
+B73D7c	chr8	52175048	1.62	indel (1-50 bp)	.	DEL	1	-T	Gypsy LTR	n/a
+B73D10	chr8	52325761	1.77	indel (1-50 bp)	.	DEL	1	-A	Gypsy LTR	n/a
+B73D10	chr9	62141732	0.57	indel (1-50 bp)	.	DEL	1	-G	Gypsy LTR	n/a
+B73D4	chr9	62561328	0.99	indel (1-50 bp)	.	DEL	2	-CC	none annotated	n/a
+B73D7c	chr9	62948521	1.38	indel (1-50 bp)	.	DEL	1	-T	LTR (unclassified)	n/a
+B73D2	chr9	62994054	1.42	indel (1-50 bp)	.	DEL	2	-GG	Gypsy LTR (xilon)	n/a
+B73D10	chr10	51508903	0.74	indel (1-50 bp)	.	DEL	1	-C	Gypsy LTR (xilon)	n/a
