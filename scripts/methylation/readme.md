@@ -3,3 +3,39 @@ This folder contains script i used for analysing methylation status.
 lation.
 02- select methylation status for genes
 
+03- `03-unique_gain_loss_nam_epiallele.py`: collapses the per-line CDS CG gain/loss genes, keeps genes gained (or lost) in exactly one of the five MA lines (B73D1, B73D2, B73D4, B73D7c, B73D10; B73D7B and B73all are excluded), and adds the epiallele of the same pan-gene in the 26 NAM founders (dawelab Natural-methylation-epialleles data). Output: `results/line_specific_gain_loss_genes_with_NAM_epiallele.tsv` (31 genes: 21 gains, 10 losses).
+
+04- `04-promoter_CG_line_specific.py`: promoter CG methylation of those 31 genes, to separate gbM from teM. gbM genes are methylated in the gene body but not at the promoter; teM genes are methylated at the promoter too.
+
+### How the promoter is defined
+- Gene coordinates come from `J702.liftoff.gff3` (the `gene` feature, first copy). All lines are mapped to J702, so the same coordinates are used for every sample.
+- The TSS is the 5′ end of the gene feature: the gene start for `+` strand genes and the gene end for `−` strand genes. The gene feature includes the 5′ UTR, so this is the annotated transcription start.
+- Core promoter (used for the call) = the 500 bp immediately upstream of the TSS: `TSS−500 … TSS` on `+` genes, `TSS … TSS+500` on `−` genes. It does not include any of the gene.
+- For reference the script also reports `prom_1kb` (TSS−1000…TSS), `up_1_2kb` (TSS−2000…TSS−1000), `tss_500` (TSS±500) and `gene_body`.
+- Methylation = sum of modified reads ÷ sum of coverage over CpGs in the window (pb-cpg-tools "Total" rows, coverage 40–100, same as the CDS analysis); at least 5 CpGs are needed.
+
+### Which sample's promoter is used
+- Gain (UM in J702 → CG methylated in one MA line): the gained MA line's promoter.
+- Loss (CG methylated in J702 → UM in one MA line): the **J702** promoter, because J702 carries the methylated state.
+Both values are in the table (`J702_core_prom_mCG`, `line_core_prom_mCG`); `call_based_on` says which one was used.
+
+### Call
+| promoter_call | rule (core promoter of the methylated state) |
+|---|---|
+| gbM-like (promoter UM) | mCG ≤ 0.10 |
+| teM-like (promoter methylation changed with body) | mCG ≥ 0.20 and ≥ 0.15 higher than in the UM state |
+| promoter methylated in both states (constitutive) | mCG ≥ 0.20 in both states; promoter did not change, usually a flanking TE, so gbM vs teM cannot be told from the promoter |
+| intermediate | anything else |
+
+The 1 kb upstream window is not used for the call: 1–2 kb upstream is ~0.9 mCG in both J702 and the MA lines for most genes (flanking TEs).
+HiFi gives CG methylation only, so CHG (used by the NAM teM definition) cannot be checked.
+
+### Results (`results/line_specific_gain_loss_promoter_CG.tsv`)
+| | gbM-like | teM-like | constitutive | intermediate |
+|---|---|---|---|---|
+| Gain (21) | 7 | 3 | 9 | 2 |
+| Loss (10) | 6 | 0 | 4 | 0 |
+
+teM-like gains: Zm00001eb181220 (B73D2, 0.54→0.97), Zm00001eb274920 (B73D2, 0.43→0.94), Zm00001eb369230 (B73D10, 0.80→0.97).
+
+Run: `module load Pysam/0.22.0-GCC-13.2.0 SciPy-bundle/2023.11-gfbf-2023b; python3 04-promoter_CG_line_specific.py` (from the folder with the `*.tsv` gain/loss tables; bed.gz/GFF are read from the parent folder).
