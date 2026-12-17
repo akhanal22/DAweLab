@@ -23,9 +23,11 @@ Both values are in the table (`J702_core_prom_mCG`, `line_core_prom_mCG`); `call
 | promoter_call | rule (core promoter of the methylated state) |
 |---|---|
 | gbM-like (promoter UM) | mCG ≤ 0.10 |
-| teM-like (promoter methylation changed with body) | mCG ≥ 0.20 and ≥ 0.15 higher than in the UM state |
-| promoter methylated in both states (constitutive) | mCG ≥ 0.20 in both states; promoter did not change, usually a flanking TE, so gbM vs teM cannot be told from the promoter |
-| intermediate | anything else |
+| teM-like (promoter methylation changed with body) | mCG ≥ 0.40 and ≥ 0.15 higher than in the UM state |
+| promoter methylated in both states (constitutive) | mCG ≥ 0.40 and changed < 0.15 from the UM state; promoter did not change, usually a flanking TE, so gbM vs teM cannot be told from the promoter |
+| intermediate | 0.10 < mCG < 0.40 (or ≥ 0.40 in the methylated state but no UM-state value) |
+
+The methylated cut-off is 0.40 because teM promoters are heavily methylated; 0.10–0.40 is left as intermediate.
 
 The 1 kb upstream window is not used for the call: 1–2 kb upstream is ~0.9 mCG in both J702 and the MA lines for most genes (flanking TEs).
 HiFi gives CG methylation only, so CHG (used by the NAM teM definition) cannot be checked.
@@ -33,7 +35,7 @@ HiFi gives CG methylation only, so CHG (used by the NAM teM definition) cannot b
 ### Results (`results/line_specific_gain_loss_promoter_CG.tsv`)
 | | gbM-like | teM-like | constitutive | intermediate |
 |---|---|---|---|---|
-| Gain (21) | 7 | 3 | 9 | 2 |
+| Gain (21) | 7 | 3 | 6 | 5 |
 | Loss (10) | 6 | 0 | 4 | 0 |
 
 teM-like gains: Zm00001eb181220 (B73D2, 0.54→0.97), Zm00001eb274920 (B73D2, 0.43→0.94), Zm00001eb369230 (B73D10, 0.80→0.97).

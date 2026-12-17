@@ -28,7 +28,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--min-cov", type=float, default=40)
 ap.add_argument("--max-cov", type=float, default=100)
 ap.add_argument("--min-sites", type=int, default=5, help="min CpGs to report a region value")
-ap.add_argument("--prom-meth", type=float, default=0.20, help="promoter mCG >= this = methylated")
+ap.add_argument("--prom-meth", type=float, default=0.40, help="promoter mCG >= this = methylated")
 ap.add_argument("--prom-um", type=float, default=0.10, help="promoter mCG <= this = unmethylated")
 ap.add_argument("--prom-delta", type=float, default=0.15,
                 help="min promoter mCG difference (methylated - UM state) for teM-like")
