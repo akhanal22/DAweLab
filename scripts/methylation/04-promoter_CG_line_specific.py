@@ -9,7 +9,7 @@ methylation (sum modified / sum coverage, pb-cpg-tools "Total" rows) in:
   prom_1kb   : TSS-1000 .. TSS        (TSS = 5' end of the liftoff gene feature)
   up_1_2kb   : TSS-2000 .. TSS-1000
   tss_500    : TSS-500  .. TSS+500
-  tss_100    : TSS-100  .. TSS+100  (--call-region tss_100)
+  tss_100    : TSS-100  .. TSS+100  (--call-region tss_100; UM < 0.05, methylated > 0.20)
   gene_body  : whole gene feature
 for J702 and the five lines, and calls the epiallele of the methylated state.
 
@@ -29,8 +29,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--min-cov", type=float, default=40)
 ap.add_argument("--max-cov", type=float, default=100)
 ap.add_argument("--min-sites", type=int, default=5, help="min CpGs to report a region value")
-ap.add_argument("--prom-meth", type=float, default=0.40, help="promoter mCG >= this = methylated")
-ap.add_argument("--prom-um", type=float, default=0.10, help="promoter mCG <= this = unmethylated")
+ap.add_argument("--prom-meth", type=float, default=None,
+                help="methylated cut-off (default: prom_500 >= 0.40; tss_100 > 0.20)")
+ap.add_argument("--prom-um", type=float, default=None,
+                help="unmethylated cut-off (default: prom_500 <= 0.10; tss_100 < 0.05)")
 ap.add_argument("--prom-delta", type=float, default=0.15,
                 help="min promoter mCG difference (methylated - UM state) for teM-like")
 ap.add_argument("--call-region", default="prom_500",
@@ -38,6 +40,12 @@ ap.add_argument("--call-region", default="prom_500",
                 help="region used for the promoter call (tss_100 = TSS-100..TSS+100)")
 ap.add_argument("--out", default="line_specific_gain_loss_promoter_CG.tsv")
 args = ap.parse_args()
+# tss_100 (user, 12-20): UM < 0.05, methylated > 0.20 (strict); other regions keep 0.10 / 0.40
+DEFAULT_CUT = {"tss_100": (0.05, 0.20)}
+_um, _me = DEFAULT_CUT.get(args.call_region, (0.10, 0.40))
+args.prom_um = _um if args.prom_um is None else args.prom_um
+args.prom_meth = _me if args.prom_meth is None else args.prom_meth
+STRICT = args.call_region == "tss_100"
 
 genes = pd.read_csv(HERE / "line_specific_gain_loss_genes_with_NAM_epiallele.tsv", sep="\t")
 ids = set(genes.gene_id)
@@ -102,6 +110,34 @@ def call(row):
     p_m = row.get(f"{meth_smp}_{REG}_mCG")
     p_u = row.get(f"{um_smp}_{REG}_mCG")
     d = p_m - p_u if pd.notna(p_m) and pd.notna(p_u) else float("nan")
+    if STRICT:
+        # tss_100: per-sample status first (UM < prom_um, methylated > prom_meth);
+        # teM-like = methylated state methylated AND UM state not methylated AND
+        # rose >= prom_delta; both methylated = constitutive
+        st = lambda v: ("NA" if pd.isna(v) else "UM" if v < args.prom_um
+                        else "methylated" if v > args.prom_meth else "intermediate")
+        s_m, s_u = st(p_m), st(p_u)
+        if s_m == "NA":
+            c = "no_promoter_CpGs"
+        elif s_m == "UM":
+            c = "gbM-like (promoter UM)"
+        elif s_m == "methylated" and s_u == "methylated":
+            c = "promoter methylated in both states (constitutive)"
+        elif s_m == "methylated" and pd.notna(d) and d >= args.prom_delta:
+            c = "teM-like (promoter methylation changed with body)"
+        else:
+            c = "intermediate"
+        return pd.Series({"J702_core_prom_mCG": row.get(f"J702_{REG}_mCG"),
+                          "line_core_prom_mCG": row.get(f"{row.line}_{REG}_mCG"),
+                          "J702_prom_status": st(row.get(f"J702_{REG}_mCG")),
+                          "line_prom_status": st(row.get(f"{row.line}_{REG}_mCG")),
+                          "call_based_on": f"{meth_smp} {REG}",
+                          "methylated_state_sample": meth_smp,
+                          "methylated_state_prom_mCG": p_m,
+                          "UM_state_sample": um_smp,
+                          "UM_state_prom_mCG": p_u,
+                          "promoter_change": d,
+                          "promoter_call": c})
     if pd.isna(p_m):
         c = "no_promoter_CpGs"
     elif p_m <= args.prom_um:
@@ -127,13 +163,37 @@ keep = ["gene_id", "change", "line", "J702_CG_fraction", "NAM_B73_epiallele", "N
         "NAM_majority_state", "NAM_n_gbM", "NAM_n_teM", "NAM_n_UM"]
 out = out.merge(genes[keep], on=["gene_id", "change", "line"], how="left")
 lead = ["gene_id", "change", "line", "promoter_call", "call_based_on", "J702_core_prom_mCG",
-        "line_core_prom_mCG", "methylated_state_sample",
+        "line_core_prom_mCG"] + (["J702_prom_status", "line_prom_status"] if STRICT else []) + [
+        "methylated_state_sample",
         "methylated_state_prom_mCG", "UM_state_sample", "UM_state_prom_mCG", "promoter_change",
         "NAM_B73_epiallele", "NAM_B73_mCHG", "NAM_majority_state", "NAM_n_gbM", "NAM_n_teM",
         "NAM_n_UM", "J702_chr", "J702_start", "J702_end", "strand"]
 out = out[lead + [c for c in out.columns if c not in lead + keep]]
 out.to_csv(HERE / args.out, sep="\t", index=False)
 print(f"wrote {HERE / args.out}")
+if STRICT:
+    # compact table: CDS status (06) + TSS+-100 mCG/status + call + NAM counts
+    def cds(r, s):
+        st, v = r.get(f"{s}_status"), r.get(f"{s}_CG_fraction")
+        return f"{st} ({v:.2f})" if pd.notna(v) else st
+    cdscols = [c for c in genes.columns if c.endswith("_status") or c.endswith("_CG_fraction")]
+    g = genes.set_index(["gene_id", "change", "line"])
+    comp = []
+    for _, r in out.iterrows():
+        gr = g.loc[(r.gene_id, r.change, r.line)]
+        comp.append({"gene_id": r.gene_id, "change": r.change, "line": r.line,
+                     "J702_CDS": cds(gr, "J702"), "line_CDS": cds(gr, r.line),
+                     "J702_TSS100_mCG": round(r.J702_core_prom_mCG, 2) if pd.notna(r.J702_core_prom_mCG) else "NA",
+                     "J702_TSS100": r.J702_prom_status,
+                     "line_TSS100_mCG": round(r.line_core_prom_mCG, 2) if pd.notna(r.line_core_prom_mCG) else "NA",
+                     "line_TSS100": r.line_prom_status,
+                     "promoter_call": r.promoter_call.split(" (")[0] if r.promoter_call != "no_promoter_CpGs" else "NA (<5 CpGs)",
+                     "NAM_B73": r.NAM_B73_epiallele, "NAM_majority": r.NAM_majority_state,
+                     "NAM_gbM": r.NAM_n_gbM, "NAM_teM": r.NAM_n_teM, "NAM_UM": r.NAM_n_UM,
+                     "NAM_ambig": gr.get("NAM_n_ambiguous"), "NAM_absent": gr.get("NAM_n_absent")})
+    cp = HERE / "line_specific_TSS100_status_J702_line_NAM.tsv"
+    pd.DataFrame(comp).to_csv(cp, sep="\t", index=False)
+    print(f"wrote {cp}")
 pd.set_option("display.width", 250)
 show = ["gene_id", "change", "line", "call_based_on", "J702_core_prom_mCG", "line_core_prom_mCG",
         "promoter_call", "NAM_B73_epiallele", "NAM_majority_state", "NAM_n_teM"]

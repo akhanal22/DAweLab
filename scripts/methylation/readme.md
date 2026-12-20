@@ -41,15 +41,42 @@ HiFi gives CG methylation only, so CHG (used by the NAM teM definition) cannot b
 teM-like gains: Zm00001eb181220 (B73D2, 0.54→0.97), Zm00001eb274920 (B73D2, 0.43→0.94), Zm00001eb369230 (B73D10, 0.80→0.97).
 
 ### TSS ±100 bp call (`--call-region tss_100`)
-Same filters and rules as above (coverage 40–100, ≥ 5 CpGs, UM ≤ 0.10, methylated ≥ 0.40, teM-like if ≥ 0.15 higher than the UM state, J702 promoter for losses), but the window is 100 bp upstream and 100 bp downstream of the TSS: `TSS−100 … TSS+100` (strand-aware). This is the window right at the transcription start, so it is less affected by TEs further upstream.
 
-Output: `results/line_specific_gain_loss_TSS100_CG.tsv` (full table; `call_based_on` = `<sample> tss_100`; the `*_core_prom_mCG` columns hold the TSS±100 values) and `results/line_specific_TSS100_status_J702_line_NAM.tsv` (compact: CDS status in J702 and the line, TSS±100 mCG/status in J702 and the line, call, NAM epiallele counts).
+#### Method
+- Genes: the same 31 line-specific CDS CG genes from script 03 (21 gains: UM in J702 → CG methylated in one MA line; 10 losses: CG methylated in J702 → UM in one MA line). Their CDS UM / CG-methylated status is not changed here.
+- Window: 100 bp upstream to 100 bp downstream of the TSS, `TSS−100 … TSS+100` (TSS = 5′ end of the J702 liftoff `gene` feature, strand-aware), so it covers the transcription start itself and is less affected by TEs further upstream.
+- Methylation: sum of modified reads ÷ sum of coverage over CpGs in the window (pb-cpg-tools "Total" rows, coverage 40–100); at least 5 CpGs, otherwise NA.
+- TSS±100 status of each sample (J702 and the line):
 
+| TSS±100 status | mCG |
+|---|---|
+| UM | < 0.05 |
+| intermediate | 0.05–0.20 |
+| methylated | > 0.20 |
+
+- The call is read from the sample in the CG-methylated CDS state (the MA line for a gain, J702 for a loss); the other sample is the UM state:
+
+| promoter_call | rule |
+|---|---|
+| gbM-like (promoter UM) | methylated-state TSS±100 is UM (< 0.05) |
+| teM-like (promoter methylation changed with body) | methylated-state TSS±100 is methylated (> 0.20), UM-state TSS±100 is not methylated (≤ 0.20), and it rose by ≥ 0.15 |
+| promoter methylated in both states (constitutive) | TSS±100 is methylated (> 0.20) in both states; the TSS did not change with the body, so gbM vs teM cannot be told from it |
+| intermediate | anything else (0.05–0.20 in the methylated state, or > 0.20 but rose < 0.15, or no UM-state value) |
+| NA (< 5 CpGs) | fewer than 5 CpGs at TSS±100 |
+
+These cut-offs (0.05 / 0.20) are only for TSS±100; the TSS−500 call above still uses 0.10 / 0.40.
+
+#### Output
+`results/line_specific_gain_loss_TSS100_CG.tsv` (full table; `call_based_on` = `<sample> tss_100`; `*_core_prom_mCG` hold the TSS±100 values; `J702_prom_status` / `line_prom_status` hold the TSS±100 status) and `results/line_specific_TSS100_status_J702_line_NAM.tsv` (compact: CDS status in J702 and the line, TSS±100 mCG and status in J702 and the line, call, NAM epiallele counts).
+
+#### Results
 | | gbM-like | teM-like | constitutive | intermediate | NA (< 5 CpGs) |
 |---|---|---|---|---|---|
-| Gain (21) | 13 | 3 | 1 | 1 | 3 |
+| Gain (21) | 13 | 2 | 2 | 1 | 3 |
 | Loss (10) | 5 | 0 | 2 | 1 | 2 |
 
-The same three teM-like gains as with TSS−500: Zm00001eb181220 (B73D2, 0.10→0.95), Zm00001eb274920 (B73D2, 0.03→0.95), Zm00001eb369230 (B73D10, 0.23→0.96). Compared with TSS−500 (31 genes): 5 intermediate and 2 constitutive genes become gbM-like (the methylated upstream region does not reach the TSS), 4 constitutive genes have < 5 CpGs at TSS±100, and 3 stay constitutive.
+teM-like gains: Zm00001eb181220 (B73D2, J702 0.10 → 0.95) and Zm00001eb274920 (B73D2, J702 0.03 → 0.95). Zm00001eb369230 (B73D10, J702 0.23 → 0.96) is teM-like with TSS−500 but constitutive here, because J702 TSS±100 is already above 0.20. Zm00001eb307310 (B73D2, J702 0.18 → 0.25) is intermediate: the line is above 0.20 but rose only 0.07.
+
+Compared with TSS−500 (31 genes): 5 intermediate and 2 constitutive genes become gbM-like (the methylated upstream region does not reach the TSS), 4 constitutive genes have < 5 CpGs at TSS±100, 3 stay constitutive, and 1 teM-like becomes constitutive (Zm00001eb369230).
 
 Run: `module load Pysam/0.22.0-GCC-13.2.0 SciPy-bundle/2023.11-gfbf-2023b; python3 04-promoter_CG_line_specific.py` (TSS−500 call; add `--call-region tss_100` for TSS±100) (from the folder with the `*.tsv` gain/loss tables; bed.gz/GFF are read from the parent folder).
