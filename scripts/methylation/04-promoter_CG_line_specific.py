@@ -9,7 +9,7 @@ methylation (sum modified / sum coverage, pb-cpg-tools "Total" rows) in:
   prom_1kb   : TSS-1000 .. TSS        (TSS = 5' end of the liftoff gene feature)
   up_1_2kb   : TSS-2000 .. TSS-1000
   tss_500    : TSS-500  .. TSS+500
-  tss_100    : TSS-100  .. TSS+100  (--call-region tss_100; UM < 0.05, methylated > 0.20)
+  tss_100    : TSS-100  .. TSS+100  (--call-region tss_100; call from MA line (gain) or J702 (loss) only: <0.05 gbM-like, >0.20 teM-like)
   gene_body  : whole gene feature
 for J702 and the five lines, and calls the epiallele of the methylated state.
 
@@ -111,22 +111,14 @@ def call(row):
     p_u = row.get(f"{um_smp}_{REG}_mCG")
     d = p_m - p_u if pd.notna(p_m) and pd.notna(p_u) else float("nan")
     if STRICT:
-        # tss_100: per-sample status first (UM < prom_um, methylated > prom_meth);
-        # teM-like = methylated state methylated AND UM state not methylated AND
-        # rose >= prom_delta; both methylated = constitutive
+        # tss_100 (user, 12-20): call from ONE sample only -- the MA line for a
+        # gain, J702 for a loss (the CG-methylated CDS state). The other sample
+        # is not used: < prom_um gbM-like, > prom_meth teM-like, else intermediate
         st = lambda v: ("NA" if pd.isna(v) else "UM" if v < args.prom_um
                         else "methylated" if v > args.prom_meth else "intermediate")
-        s_m, s_u = st(p_m), st(p_u)
-        if s_m == "NA":
-            c = "no_promoter_CpGs"
-        elif s_m == "UM":
-            c = "gbM-like (promoter UM)"
-        elif s_m == "methylated" and s_u == "methylated":
-            c = "promoter methylated in both states (constitutive)"
-        elif s_m == "methylated" and pd.notna(d) and d >= args.prom_delta:
-            c = "teM-like (promoter methylation changed with body)"
-        else:
-            c = "intermediate"
+        s_m = st(p_m)
+        c = {"NA": "no_promoter_CpGs", "UM": "gbM-like (TSS UM)",
+             "methylated": "teM-like (TSS methylated)", "intermediate": "intermediate"}[s_m]
         return pd.Series({"J702_core_prom_mCG": row.get(f"J702_{REG}_mCG"),
                           "line_core_prom_mCG": row.get(f"{row.line}_{REG}_mCG"),
                           "J702_prom_status": st(row.get(f"J702_{REG}_mCG")),
@@ -187,6 +179,8 @@ if STRICT:
                      "J702_TSS100": r.J702_prom_status,
                      "line_TSS100_mCG": round(r.line_core_prom_mCG, 2) if pd.notna(r.line_core_prom_mCG) else "NA",
                      "line_TSS100": r.line_prom_status,
+                     "call_sample": r.methylated_state_sample,
+                     "call_TSS100_mCG": round(r.methylated_state_prom_mCG, 2) if pd.notna(r.methylated_state_prom_mCG) else "NA",
                      "promoter_call": r.promoter_call.split(" (")[0] if r.promoter_call != "no_promoter_CpGs" else "NA (<5 CpGs)",
                      "NAM_B73": r.NAM_B73_epiallele, "NAM_majority": r.NAM_majority_state,
                      "NAM_gbM": r.NAM_n_gbM, "NAM_teM": r.NAM_n_teM, "NAM_UM": r.NAM_n_UM,
