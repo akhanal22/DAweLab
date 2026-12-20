@@ -9,6 +9,7 @@ methylation (sum modified / sum coverage, pb-cpg-tools "Total" rows) in:
   prom_1kb   : TSS-1000 .. TSS        (TSS = 5' end of the liftoff gene feature)
   up_1_2kb   : TSS-2000 .. TSS-1000
   tss_500    : TSS-500  .. TSS+500
+  tss_100    : TSS-100  .. TSS+100  (--call-region tss_100)
   gene_body  : whole gene feature
 for J702 and the five lines, and calls the epiallele of the methylated state.
 
@@ -32,6 +33,9 @@ ap.add_argument("--prom-meth", type=float, default=0.40, help="promoter mCG >= t
 ap.add_argument("--prom-um", type=float, default=0.10, help="promoter mCG <= this = unmethylated")
 ap.add_argument("--prom-delta", type=float, default=0.15,
                 help="min promoter mCG difference (methylated - UM state) for teM-like")
+ap.add_argument("--call-region", default="prom_500",
+                choices=["prom_500", "tss_100", "tss_500", "prom_1kb"],
+                help="region used for the promoter call (tss_100 = TSS-100..TSS+100)")
 ap.add_argument("--out", default="line_specific_gain_loss_promoter_CG.tsv")
 args = ap.parse_args()
 
@@ -54,10 +58,10 @@ def regions(chrom, s, e, strand):
     if strand == "+":
         tss = s
         return {"prom_500": (tss - 500, tss), "prom_1kb": (tss - 1000, tss), "up_1_2kb": (tss - 2000, tss - 1000),
-                "tss_500": (tss - 500, tss + 500), "gene_body": (s, e)}
+                "tss_500": (tss - 500, tss + 500), "tss_100": (tss - 100, tss + 100), "gene_body": (s, e)}
     tss = e
     return {"prom_500": (tss, tss + 500), "prom_1kb": (tss, tss + 1000), "up_1_2kb": (tss + 1000, tss + 2000),
-            "tss_500": (tss - 500, tss + 500), "gene_body": (s, e)}
+            "tss_500": (tss - 500, tss + 500), "tss_100": (tss - 100, tss + 100), "gene_body": (s, e)}
 
 tbx = {s: pysam.TabixFile(str(TOP / f"{s}.hifireads.pbmm2.combined.bed.gz")) for s in SAMPLES}
 
@@ -91,7 +95,7 @@ out = pd.DataFrame(rows)
 # Call on the core promoter (TSS-500..TSS), and require the promoter to change
 # together with the gene body: promoter methylation present in BOTH states is
 # constitutive (usually a flanking TE) and does not tell gbM from teM.
-REG = "prom_500"
+REG = args.call_region
 def call(row):
     meth_smp = row.line if row.change == "gain" else "J702"
     um_smp = "J702" if row.change == "gain" else row.line
@@ -110,7 +114,7 @@ def call(row):
         c = "intermediate"
     return pd.Series({"J702_core_prom_mCG": row.get(f"J702_{REG}_mCG"),
                       "line_core_prom_mCG": row.get(f"{row.line}_{REG}_mCG"),
-                      "call_based_on": f"{meth_smp} promoter",
+                      "call_based_on": f"{meth_smp} {REG}",
                       "methylated_state_sample": meth_smp,
                       "methylated_state_prom_mCG": p_m,
                       "UM_state_sample": um_smp,

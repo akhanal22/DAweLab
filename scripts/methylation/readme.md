@@ -11,7 +11,7 @@ lation.
 - Gene coordinates come from `J702.liftoff.gff3` (the `gene` feature, first copy). All lines are mapped to J702, so the same coordinates are used for every sample.
 - The TSS is the 5′ end of the gene feature: the gene start for `+` strand genes and the gene end for `−` strand genes. The gene feature includes the 5′ UTR, so this is the annotated transcription start.
 - Core promoter (used for the call) = the 500 bp immediately upstream of the TSS: `TSS−500 … TSS` on `+` genes, `TSS … TSS+500` on `−` genes. It does not include any of the gene.
-- For reference the script also reports `prom_1kb` (TSS−1000…TSS), `up_1_2kb` (TSS−2000…TSS−1000), `tss_500` (TSS±500) and `gene_body`.
+- For reference the script also reports `prom_1kb` (TSS−1000…TSS), `up_1_2kb` (TSS−2000…TSS−1000), `tss_500` (TSS±500), `tss_100` (TSS±100) and `gene_body`. `--call-region` picks the window used for the call (default `prom_500`; `tss_100` below).
 - Methylation = sum of modified reads ÷ sum of coverage over CpGs in the window (pb-cpg-tools "Total" rows, coverage 40–100, same as the CDS analysis); at least 5 CpGs are needed.
 
 ### Which sample's promoter is used
@@ -40,4 +40,16 @@ HiFi gives CG methylation only, so CHG (used by the NAM teM definition) cannot b
 
 teM-like gains: Zm00001eb181220 (B73D2, 0.54→0.97), Zm00001eb274920 (B73D2, 0.43→0.94), Zm00001eb369230 (B73D10, 0.80→0.97).
 
-Run: `module load Pysam/0.22.0-GCC-13.2.0 SciPy-bundle/2023.11-gfbf-2023b; python3 04-promoter_CG_line_specific.py` (from the folder with the `*.tsv` gain/loss tables; bed.gz/GFF are read from the parent folder).
+### TSS ±100 bp call (`--call-region tss_100`)
+Same filters and rules as above (coverage 40–100, ≥ 5 CpGs, UM ≤ 0.10, methylated ≥ 0.40, teM-like if ≥ 0.15 higher than the UM state, J702 promoter for losses), but the window is 100 bp upstream and 100 bp downstream of the TSS: `TSS−100 … TSS+100` (strand-aware). This is the window right at the transcription start, so it is less affected by TEs further upstream.
+
+Output: `results/line_specific_gain_loss_TSS100_CG.tsv` (full table; `call_based_on` = `<sample> tss_100`; the `*_core_prom_mCG` columns hold the TSS±100 values) and `results/line_specific_TSS100_status_J702_line_NAM.tsv` (compact: CDS status in J702 and the line, TSS±100 mCG/status in J702 and the line, call, NAM epiallele counts).
+
+| | gbM-like | teM-like | constitutive | intermediate | NA (< 5 CpGs) |
+|---|---|---|---|---|---|
+| Gain (21) | 13 | 3 | 1 | 1 | 3 |
+| Loss (10) | 5 | 0 | 2 | 1 | 2 |
+
+The same three teM-like gains as with TSS−500: Zm00001eb181220 (B73D2, 0.10→0.95), Zm00001eb274920 (B73D2, 0.03→0.95), Zm00001eb369230 (B73D10, 0.23→0.96). Compared with TSS−500 (31 genes): 5 intermediate and 2 constitutive genes become gbM-like (the methylated upstream region does not reach the TSS), 4 constitutive genes have < 5 CpGs at TSS±100, and 3 stay constitutive.
+
+Run: `module load Pysam/0.22.0-GCC-13.2.0 SciPy-bundle/2023.11-gfbf-2023b; python3 04-promoter_CG_line_specific.py` (TSS−500 call; add `--call-region tss_100` for TSS±100) (from the folder with the `*.tsv` gain/loss tables; bed.gz/GFF are read from the parent folder).

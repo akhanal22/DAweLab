@@ -1,0 +1,32 @@
+gene_id	change	line	J702_CDS	line_CDS	J702_TSS100_mCG	J702_TSS100	line_TSS100_mCG	line_TSS100	promoter_call	NAM_B73	NAM_majority	NAM_gbM	NAM_teM	NAM_UM	NAM_ambig	NAM_absent
+Zm00001eb062440	gain	B73D1	UM (0.04)	CG_methylated (0.22)	0.03	UM	0.03	UM	gbM-like	ambiguous	UM	1	0	12	13	0
+Zm00001eb092460	gain	B73D1	UM (0.03)	CG_methylated (0.45)	0.03	UM	0.03	UM	gbM-like	ambiguous	UM	4	6	20	26	0
+Zm00001eb386120	gain	B73D1	UM (0.03)	CG_methylated (0.22)	0.03	UM	0.03	UM	gbM-like	UM	UM	0	21	25	18	0
+Zm00001eb088930	gain	B73D2	UM (0.05)	CG_methylated (0.24)	0.02	UM	0.03	UM	gbM-like	ambiguous	UM	0	0	17	5	4
+Zm00001eb105670	gain	B73D2	UM (0.02)	CG_methylated (0.54)	0.02	UM	0.03	UM	gbM-like	UM	UM	0	0	26	0	0
+Zm00001eb181220	gain	B73D2	UM (0.03)	CG_methylated (0.95)	0.1	UM	0.95	methylated	teM-like	gbM	teM	1	10	3	8	7
+Zm00001eb208660	gain	B73D2	UM (0.03)	CG_methylated (0.21)	0.03	UM	0.03	UM	gbM-like	UM	UM	1	2	25	2	0
+Zm00001eb271720	gain	B73D2	UM (0.03)	CG_methylated (0.28)	0.03	UM	0.03	UM	gbM-like	ambiguous	gbM	11	0	5	23	0
+Zm00001eb274920	gain	B73D2	UM (0.04)	CG_methylated (0.4)	0.03	UM	0.95	methylated	teM-like	ambiguous	teM	0	1	0	2	24
+Zm00001eb307310	gain	B73D2	UM (0.04)	CG_methylated (0.28)	0.18	intermediate	0.25	intermediate	intermediate	UM	UM	0	1	6	19	0
+Zm00001eb223850	gain	B73D4	UM (0.03)	CG_methylated (0.21)	0.02	UM	0.02	UM	gbM-like	ambiguous	UM	5	0	17	5	0
+Zm00001eb239650	gain	B73D4	UM (0.03)	CG_methylated (0.23)	0.96	methylated	0.95	methylated	promoter methylated in both states	UM	UM	0	1	3	2	22
+Zm00001eb031590	gain	B73D7c	UM (0.03)	CG_methylated (0.22)	0.05	UM	0.03	UM	gbM-like	UM	gbM	23	0	19	8	0
+Zm00001eb039830	gain	B73D7c	UM (0.05)	CG_methylated (0.21)	0.03	UM	0.03	UM	gbM-like	UM	UM	7	0	26	21	0
+Zm00001eb370830	gain	B73D7c	UM (0.03)	CG_methylated (0.29)	NA	NA	NA	NA	NA (<5 CpGs)	UM	UM	0	0	25	1	0
+Zm00001eb410750	gain	B73D7c	UM (0.04)	CG_methylated (0.25)	NA	NA	NA	NA	NA (<5 CpGs)	ambiguous	gbM	15	1	11	17	1
+Zm00001eb417390	gain	B73D7c	UM (0.02)	CG_methylated (0.38)	0.03	UM	0.03	UM	gbM-like	gbM	gbM	7	0	0	18	1
+Zm00001eb099150	gain	B73D10	UM (0.03)	CG_methylated (0.24)	0.03	UM	0.03	UM	gbM-like	ambiguous	UM	1	0	21	5	0
+Zm00001eb118810	gain	B73D10	UM (0.03)	CG_methylated (0.28)	0.03	UM	0.02	UM	gbM-like	ambiguous	UM	4	0	7	12	6
+Zm00001eb178760	gain	B73D10	UM (0.05)	CG_methylated (0.26)	NA	NA	NA	NA	NA (<5 CpGs)	ambiguous	UM	0	0	1	5	20
+Zm00001eb369230	gain	B73D10	UM (0.03)	CG_methylated (0.36)	0.23	intermediate	0.96	methylated	teM-like	ambiguous	UM	0	0	2	7	17
+Zm00001eb019190	loss	B73D1	CG_methylated (0.46)	UM (0.03)	0.94	methylated	0.85	methylated	promoter methylated in both states	ambiguous	UM	0	0	26	13	0
+Zm00001eb119100	loss	B73D1	CG_methylated (0.36)	UM (0.03)	0.03	UM	0.03	UM	gbM-like	ambiguous	UM	22	0	23	6	0
+Zm00001eb050010	loss	B73D4	CG_methylated (0.24)	UM (0.03)	0.03	UM	NA	NA	gbM-like	ambiguous	UM	0	0	19	8	0
+Zm00001eb223390	loss	B73D4	CG_methylated (0.21)	UM (0.03)	0.94	methylated	0.97	methylated	promoter methylated in both states	ambiguous	UM	0	1	5	4	16
+Zm00001eb245670	loss	B73D4	CG_methylated (0.26)	UM (0.02)	0.02	UM	0.02	UM	gbM-like	gbM	UM	3	0	15	18	0
+Zm00001eb245680	loss	B73D4	CG_methylated (0.26)	UM (0.02)	0.1	intermediate	0.02	UM	intermediate	ambiguous	UM	3	0	15	18	0
+Zm00001eb294950	loss	B73D4	CG_methylated (0.21)	UM (0.03)	0.03	UM	0.03	UM	gbM-like	ambiguous	UM	0	0	24	3	0
+Zm00001eb410140	loss	B73D4	CG_methylated (0.22)	UM (0.03)	NA	NA	NA	NA	NA (<5 CpGs)	gbM	teM	1	3	2	0	23
+Zm00001eb162310	loss	B73D7c	CG_methylated (0.25)	UM (0.04)	0.03	UM	0.03	UM	gbM-like	ambiguous	UM	0	1	23	6	0
+Zm00001eb318090	loss	B73D7c	CG_methylated (0.25)	UM (0.03)	NA	NA	NA	NA	NA (<5 CpGs)	gbM	UM	4	1	22	14	0
